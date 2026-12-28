@@ -7,7 +7,7 @@ use std::borrow::Cow;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
-use freedesktop_desktop_entry::{DesktopEntry, Iter, default_paths};
+use freedesktop_desktop_entry::{DesktopEntry, Iter, PathSource, default_paths};
 use futures::{Stream, StreamExt, channel::mpsc};
 use notify::{EventKind, RecursiveMode, Watcher};
 
@@ -16,6 +16,17 @@ use notify::{EventKind, RecursiveMode, Watcher};
 pub struct Action {
     pub name: String,
     pub exec: String,
+}
+
+/// Where an application was installed from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Source {
+    /// The user's own data directory.
+    Local,
+    System,
+    Flatpak,
+    Snap,
+    Nix,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -70,6 +81,18 @@ impl Application {
             terminal: entry.terminal(),
             prefers_dgpu: entry.prefers_non_default_gpu(),
         }
+    }
+
+    /// `None` if the entry is somewhere with no known meaning.
+    pub fn source(&self) -> Option<Source> {
+        Some(match PathSource::guess_from(self.path.as_deref()?) {
+            PathSource::Local | PathSource::LocalDesktop => Source::Local,
+            PathSource::System | PathSource::SystemLocal => Source::System,
+            PathSource::LocalFlatpak | PathSource::SystemFlatpak => Source::Flatpak,
+            PathSource::SystemSnap => Source::Snap,
+            PathSource::Nix | PathSource::LocalNix => Source::Nix,
+            PathSource::Other(_) => return None,
+        })
     }
 
     /// Reads one desktop file.

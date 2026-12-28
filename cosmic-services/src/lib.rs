@@ -6,6 +6,6 @@
 //! runtime, so that any front end can use them.
 
 pub mod airplane_mode;
-pub mod brightness;
 #[cfg(feature = "applications")]
 pub mod applications;
+pub mod brightness;
