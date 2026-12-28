@@ -10,6 +10,7 @@ mod buffer;
 mod icon;
 #[cfg(feature = "single-instance")]
 mod single_instance;
+mod slider;
 mod table;
 mod text_input;
 mod theme;
@@ -19,6 +20,7 @@ pub use buffer::{Buffer, Motion};
 pub use icon::{icon, lookup_icon, rgba_image};
 #[cfg(feature = "single-instance")]
 pub use single_instance::{Activation, Instance, single_instance};
+pub use slider::Slider;
 pub use table::{Column, ROW_HEIGHT, Sort, Table};
 pub use text_input::{TextInput, TextInputEvent};
 pub use theme::{CosmicTheme, Mode, choose_theme, radius, rgba};
