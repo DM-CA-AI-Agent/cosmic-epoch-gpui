@@ -8,8 +8,7 @@
     branch = master
 [submodule "cosmic-panel"]
     path = cosmic-panel
-    url = https://github.com/pop-os/cosmic-panel
-    branch = master
+	url = https://github.com/DM-CA-AI-Agent/cosmic-panel.git
 [submodule "cosmic-applets"]
     path = cosmic-applets
     url = https://github.com/pop-os/cosmic-applets
