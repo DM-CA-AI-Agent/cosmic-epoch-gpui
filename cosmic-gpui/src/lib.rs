@@ -15,6 +15,7 @@ mod table;
 mod text_input;
 mod theme;
 mod widgets;
+mod window;
 
 pub use buffer::{Buffer, Motion};
 pub use icon::{icon, lookup_icon, rgba_image};
@@ -25,3 +26,4 @@ pub use table::{Column, ROW_HEIGHT, Sort, Table};
 pub use text_input::{TextInput, TextInputEvent};
 pub use theme::{CosmicTheme, Mode, choose_theme, radius, rgba};
 pub use widgets::*;
+pub use window::*;

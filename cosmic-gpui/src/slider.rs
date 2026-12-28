@@ -17,6 +17,7 @@ const TRACK: f32 = 4.0;
 const THUMB: f32 = 16.0;
 
 type ChangeHandler = Rc<dyn Fn(f32, &mut Window, &mut App)>;
+type ReleaseHandler = Rc<dyn Fn(&mut Window, &mut App)>;
 
 /// Picks a value from `0.0` to `1.0` by clicking or dragging. It fills the
 /// width it is given.
@@ -26,6 +27,7 @@ pub struct Slider {
     value: f32,
     mark: Option<f32>,
     on_change: Option<ChangeHandler>,
+    on_release: Option<ReleaseHandler>,
 }
 
 /// Where along a slider at `bounds` the pointer at `x` is. The thumb stays
@@ -49,6 +51,7 @@ impl Slider {
             },
             mark: None,
             on_change: None,
+            on_release: None,
         }
     }
 
@@ -63,6 +66,12 @@ impl Slider {
         self.on_change = Some(Rc::new(handler));
         self
     }
+
+    /// Called when the user lets go after picking a value.
+    pub fn on_release(mut self, handler: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        self.on_release = Some(Rc::new(handler));
+        self
+    }
 }
 
 impl RenderOnce for Slider {
@@ -72,6 +81,7 @@ impl RenderOnce for Slider {
         let filled = rgba(theme.accent_color());
         let thumb = rgba(theme.background(theme.frosted_applets).on);
         let (value, mark, on_change) = (self.value, self.mark, self.on_change);
+        let on_release = self.on_release;
         let dragging = window.use_keyed_state(self.id.clone(), cx, |_, _| false);
 
         div()
@@ -139,9 +149,12 @@ impl RenderOnce for Slider {
                                 }
                             }
                         });
-                        window.on_mouse_event(move |_: &MouseUpEvent, _, _, cx| {
+                        window.on_mouse_event(move |_: &MouseUpEvent, _, window, cx| {
                             if *dragging.read(cx) {
                                 dragging.update(cx, |dragging, _| *dragging = false);
+                                if let Some(on_release) = &on_release {
+                                    on_release(window, cx);
+                                }
                             }
                         });
                     },
