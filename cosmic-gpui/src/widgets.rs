@@ -235,6 +235,8 @@ pub fn scroll(id: impl Into<ElementId>, content: impl IntoElement) -> Stateful<D
 pub enum ButtonKind {
     #[default]
     Standard,
+    /// The action a dialog expects.
+    Suggested,
     Destructive,
     Text,
 }
@@ -245,6 +247,7 @@ pub struct Button {
     label: SharedString,
     kind: ButtonKind,
     selected: bool,
+    tab_index: isize,
     on_click: Option<ClickHandler>,
 }
 
@@ -255,8 +258,15 @@ impl Button {
             label: label.into(),
             kind: ButtonKind::Standard,
             selected: false,
+            tab_index: 0,
             on_click: None,
         }
+    }
+
+    /// Where the button comes when Tab moves between controls.
+    pub fn tab_index(mut self, tab_index: isize) -> Self {
+        self.tab_index = tab_index;
+        self
     }
 
     pub fn kind(mut self, kind: ButtonKind) -> Self {
@@ -283,12 +293,21 @@ impl RenderOnce for Button {
         let theme = CosmicTheme::get(cx);
         let colors = match self.kind {
             ButtonKind::Standard => &theme.button,
+            ButtonKind::Suggested => &theme.accent_button,
             ButtonKind::Destructive => &theme.destructive_button,
             ButtonKind::Text => &theme.text_button,
         };
         let (hover, pressed) = (rgba(colors.hover), rgba(colors.pressed));
+        // The text colour of the surface, which stands out on every kind of button.
+        let ring = rgba(theme.background(false).on);
+        let base = rgba(colors.base);
         div()
             .id(self.id)
+            // Focusable, so that Enter and Space press it.
+            .tab_index(self.tab_index)
+            .border_2()
+            .border_color(base)
+            .focus_visible(move |s| s.border_color(ring))
             .flex()
             .flex_shrink_0()
             .justify_center()

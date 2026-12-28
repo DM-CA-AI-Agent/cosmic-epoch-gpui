@@ -22,6 +22,8 @@ pub struct Buffer {
     cursor: usize,
     marked: Option<Range<usize>>,
     secret: bool,
+    /// A secret the user has asked to see.
+    revealed: bool,
 }
 
 /// Where a cursor movement goes.
@@ -45,11 +47,23 @@ impl Buffer {
             cursor: 0,
             marked: None,
             secret: true,
+            revealed: false,
         }
     }
 
     pub fn is_secret(&self) -> bool {
         self.secret
+    }
+
+    /// Whether the text is currently drawn as bullets.
+    pub fn is_masked(&self) -> bool {
+        self.secret && !self.revealed
+    }
+
+    /// Shows or hides a secret. It stays secret either way: it still cannot be
+    /// copied or read by input methods.
+    pub fn set_revealed(&mut self, revealed: bool) {
+        self.revealed = revealed;
     }
 
     pub fn text(&self) -> &str {
@@ -184,7 +198,7 @@ impl Buffer {
 
     /// What to draw: the text itself, or one bullet per character of a secret.
     pub fn display(&self) -> String {
-        if self.secret {
+        if self.is_masked() {
             BULLET.repeat(self.text.chars().count())
         } else {
             self.text.clone()
@@ -193,7 +207,7 @@ impl Buffer {
 
     /// Converts an offset in the text to the matching offset in [`Buffer::display`].
     pub fn to_display(&self, offset: usize) -> usize {
-        if self.secret {
+        if self.is_masked() {
             self.text[..offset].chars().count() * BULLET.len()
         } else {
             offset
@@ -202,7 +216,7 @@ impl Buffer {
 
     /// The reverse of [`Buffer::to_display`].
     pub fn from_display(&self, offset: usize) -> usize {
-        if self.secret {
+        if self.is_masked() {
             self.text
                 .char_indices()
                 .nth(offset / BULLET.len())
@@ -390,6 +404,18 @@ mod tests {
         assert_eq!(buffer.to_utf16(5), 3);
         assert_eq!(buffer.from_utf16(3), 5);
         assert_eq!(buffer.from_utf16(99), 8);
+    }
+
+    #[test]
+    fn a_revealed_secret_is_drawn_but_stays_secret() {
+        let mut buffer = Buffer::secret();
+        buffer.insert(None, "abc");
+        buffer.set_revealed(true);
+        assert_eq!(buffer.display(), "abc");
+        assert_eq!(buffer.to_display(2), 2);
+        assert!(buffer.is_secret());
+        buffer.select_all();
+        assert_eq!(buffer.copyable(), None);
     }
 
     #[test]

@@ -9,8 +9,8 @@ use gpui::{
     ElementId, ElementInputHandler, Entity, EntityInputHandler, EventEmitter, FocusHandle,
     Focusable, GlobalElementId, InspectorElementId, IntoElement, KeyBinding, LayoutId, MouseButton,
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, PaintQuad, Pixels, Point, Render, ShapedLine,
-    SharedString, Style, TextAlign, TextRun, UTF16Selection, UnderlineStyle, Window, actions, div,
-    fill, point, prelude::*, px, relative, size,
+    SharedString, Style, TextAlign, TextInputConfiguration, TextRun, UTF16Selection,
+    UnderlineStyle, Window, actions, div, fill, point, prelude::*, px, relative, size,
 };
 
 use crate::buffer::{Buffer, Motion};
@@ -137,6 +137,16 @@ impl TextInput {
         self
     }
 
+    pub fn is_revealed(&self) -> bool {
+        self.buffer.is_secret() && !self.buffer.is_masked()
+    }
+
+    /// Shows or hides the text of a password field.
+    pub fn set_revealed(&mut self, revealed: bool, cx: &mut Context<Self>) {
+        self.buffer.set_revealed(revealed);
+        cx.notify();
+    }
+
     pub fn text(&self) -> &str {
         self.buffer.text()
     }
@@ -256,6 +266,17 @@ impl TextInput {
 }
 
 impl EntityInputHandler for TextInput {
+    fn text_input_configuration(
+        &mut self,
+        _: &mut Window,
+        _: &mut Context<Self>,
+    ) -> TextInputConfiguration {
+        TextInputConfiguration {
+            secure: self.buffer.is_secret(),
+            ..Default::default()
+        }
+    }
+
     fn text_for_range(
         &mut self,
         range: Range<usize>,
@@ -678,6 +699,24 @@ mod tests {
 
     fn text(input: &Entity<TextInput>, cx: &mut VisualTestContext) -> String {
         input.read_with(cx, |input, _| input.text().to_string())
+    }
+
+    #[gpui::test]
+    fn only_passwords_are_announced_as_secret(cx: &mut TestAppContext) {
+        for (build, secure) in [
+            (
+                (|cx: &mut Context<TextInput>| TextInput::new("Search", cx))
+                    as fn(&mut Context<TextInput>) -> TextInput,
+                false,
+            ),
+            (|cx| TextInput::password("Password", cx), true),
+        ] {
+            let (input, _, mut cx) = open(cx, build);
+            let configuration = input.update_in(&mut cx, |input, window, cx| {
+                input.text_input_configuration(window, cx)
+            });
+            assert_eq!(configuration.secure, secure);
+        }
     }
 
     #[gpui::test]

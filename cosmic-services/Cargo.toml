@@ -1,0 +1,19 @@
+[package]
+name = "cosmic-services"
+version = "0.1.0"
+edition = "2024"
+license = "MPL-2.0"
+publish = false
+description = "Watches the system services COSMIC shows state from, with no UI toolkit"
+
+[dependencies]
+futures = "0.3"
+log = "0.4"
+rustix = { version = "1", features = ["fs"] }
+tokio = { version = "1.54", features = ["net"] }
+zbus = { version = "6", default-features = false, features = ["proxy", "tokio"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt", "time"] }
+
+[workspace]
