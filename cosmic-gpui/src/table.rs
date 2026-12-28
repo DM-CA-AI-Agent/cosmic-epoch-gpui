@@ -3,8 +3,8 @@
 use std::{path::PathBuf, rc::Rc};
 
 use gpui::{
-    App, ElementId, IntoElement, RenderOnce, SharedString, UniformListScrollHandle, Window, div,
-    img, prelude::*, px, uniform_list,
+    App, ElementId, IntoElement, MouseButton, Pixels, Point, RenderOnce, SharedString,
+    UniformListScrollHandle, Window, div, img, prelude::*, px, uniform_list,
 };
 
 use crate::theme::{CosmicTheme, radius, rgba};
@@ -84,6 +84,8 @@ type Cell = Rc<dyn Fn(usize, usize) -> SharedString>;
 type Icon = Rc<dyn Fn(usize) -> Option<PathBuf>>;
 type SortHandler = Rc<dyn Fn(Sort, &mut Window, &mut App)>;
 type SelectHandler = Rc<dyn Fn(usize, &mut Window, &mut App)>;
+type Highlight = Rc<dyn Fn(usize) -> bool>;
+type ContextHandler = Rc<dyn Fn(usize, Point<Pixels>, &mut Window, &mut App)>;
 
 /// A table that only builds the rows on screen. The caller sorts the data; the table
 /// shows the current order and reports header clicks.
@@ -100,6 +102,8 @@ pub struct Table {
     on_select: Option<SelectHandler>,
     on_activate: Option<SelectHandler>,
     scroll: Option<UniformListScrollHandle>,
+    highlight: Option<Highlight>,
+    on_context: Option<ContextHandler>,
 }
 
 impl Table {
@@ -123,6 +127,8 @@ impl Table {
             on_select: None,
             on_activate: None,
             scroll: None,
+            highlight: None,
+            on_context: None,
         }
     }
 
@@ -151,6 +157,21 @@ impl Table {
     /// Lets the caller scroll a row into view, for keyboard navigation.
     pub fn track_scroll(mut self, handle: &UniformListScrollHandle) -> Self {
         self.scroll = Some(handle.clone());
+        self
+    }
+
+    /// Marks several rows as selected, for tables that allow more than one.
+    pub fn highlight(mut self, highlight: impl Fn(usize) -> bool + 'static) -> Self {
+        self.highlight = Some(Rc::new(highlight));
+        self
+    }
+
+    /// Called when a row is pressed with the right button. The press goes no further.
+    pub fn on_context(
+        mut self,
+        handler: impl Fn(usize, Point<Pixels>, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_context = Some(Rc::new(handler));
         self
     }
 
@@ -196,6 +217,8 @@ impl RenderOnce for Table {
             on_select,
             on_activate,
             scroll,
+            highlight,
+            on_context,
         } = self;
 
         let header = div().flex().border_b_1().border_color(divider).children(
@@ -232,11 +255,19 @@ impl RenderOnce for Table {
                         .items_center()
                         .rounded(row_radius)
                         .map(|item| {
-                            if selected == Some(row) {
+                            if selected == Some(row)
+                                || highlight.as_ref().is_some_and(|marked| marked(row))
+                            {
                                 item.bg(accent).text_color(on_accent)
                             } else {
                                 item.hover(move |style| style.bg(hover))
                             }
+                        })
+                        .when_some(on_context.clone(), |item, on_context| {
+                            item.on_mouse_down(MouseButton::Right, move |event, window, cx| {
+                                cx.stop_propagation();
+                                on_context(row, event.position, window, cx);
+                            })
                         })
                         .when(on_select.is_some() || on_activate.is_some(), |item| {
                             let on_select = on_select.clone();
