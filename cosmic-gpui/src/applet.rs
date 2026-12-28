@@ -22,9 +22,9 @@ use cosmic_config::{Config, CosmicConfigEntry};
 pub use cosmic_panel_config::{CosmicPanelBackground, PanelAnchor, PanelSize};
 use futures::{StreamExt, channel::mpsc};
 use gpui::{
-    AnyElement, AnyWindowHandle, App, Bounds, Context, Div, ElementId, Entity, Pixels, Point,
-    Render, SharedString, Size, Stateful, Task, Window, WindowBackgroundAppearance, WindowBounds,
-    WindowDecorations, WindowHandle, WindowKind, WindowOptions, div, point,
+    AnyElement, AnyWindowHandle, App, Bounds, Context, Corners, Div, ElementId, Entity, Pixels,
+    Point, Render, SharedString, Size, Stateful, Task, Window, WindowBackgroundAppearance,
+    WindowBounds, WindowDecorations, WindowHandle, WindowKind, WindowOptions, div, point,
     popup::{PopupAnchor, PopupConstraintAdjustment, PopupGravity, PopupOptions},
     prelude::*,
     px, size,
@@ -233,6 +233,19 @@ impl Applet {
         build: impl FnOnce(&mut Window, &mut App) -> Entity<V> + 'static,
     ) -> Task<anyhow::Result<WindowHandle<V>>> {
         let options = self.popup_options(window.window_handle(), anchor_rect, grab);
+        let theme = CosmicTheme::get(cx);
+        // A frosted theme's popup colours let the background through, which
+        // only reads well if the compositor blurs what is behind them.
+        let background = if theme.frosted_applets {
+            WindowBackgroundAppearance::Blurred
+        } else {
+            WindowBackgroundAppearance::Transparent
+        };
+        let corners = Corners::all(radius(if grab {
+            theme.radius_m()
+        } else {
+            theme.radius_s()
+        }));
         cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(Bounds::new(
@@ -241,10 +254,14 @@ impl Applet {
                 ))),
                 titlebar: None,
                 kind: WindowKind::AnchoredPopup(options),
-                window_background: WindowBackgroundAppearance::Transparent,
+                window_background: background,
                 ..Default::default()
             },
-            build,
+            move |window, cx| {
+                // The blurred region follows the card's rounded corners.
+                window.set_client_corner_radii(corners);
+                build(window, cx)
+            },
         )
     }
 
