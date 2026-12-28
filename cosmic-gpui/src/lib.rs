@@ -7,6 +7,7 @@ mod activation;
 #[cfg(feature = "applet")]
 pub mod applet;
 mod buffer;
+mod dropdown;
 mod icon;
 #[cfg(feature = "single-instance")]
 mod single_instance;
@@ -18,6 +19,7 @@ mod widgets;
 mod window;
 
 pub use buffer::{Buffer, Motion};
+pub use dropdown::{Dropdown, OpenDropdown};
 pub use icon::{icon, lookup_icon, rgba_image};
 #[cfg(feature = "single-instance")]
 pub use single_instance::{Activation, Instance, single_instance};
