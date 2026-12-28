@@ -31,7 +31,7 @@
     branch = master
 [submodule "cosmic-settings-daemon"]
     path = cosmic-settings-daemon
-    url = https://github.com/pop-os/cosmic-settings-daemon
+	url = https://github.com/DM-CA-AI-Agent/cosmic-settings-daemon.git
     branch = master
 [submodule "xdg-desktop-portal-cosmic"]
     path = xdg-desktop-portal-cosmic
