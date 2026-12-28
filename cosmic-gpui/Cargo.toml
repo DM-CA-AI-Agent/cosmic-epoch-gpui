@@ -9,6 +9,8 @@ description = "COSMIC theme and widgets for GPUI"
 [features]
 # One running instance per app, activated over D-Bus.
 single-instance = ["dep:zbus"]
+# Running in the COSMIC panel.
+applet = ["dep:cosmic-panel-config", "dep:ron", "dep:serde", "dep:anyhow", "dep:gpui_platform", "dep:rustix"]
 
 [dependencies]
 gpui = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "9e6edc85580d2283d5ae7ed4c9aabef983fc7bc3" }
@@ -19,6 +21,12 @@ zeroize = "1"
 image = { version = "0.25", default-features = false }
 cosmic-freedesktop-icons = { git = "https://github.com/pop-os/freedesktop-icons" }
 zbus = { version = "6", optional = true }
+anyhow = { version = "1", optional = true }
+rustix = { version = "1", features = ["fs"], optional = true }
+gpui_platform = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "9e6edc85580d2283d5ae7ed4c9aabef983fc7bc3", features = ["font-kit", "wayland"], optional = true }
+ron = { version = "0.12", optional = true }
+serde = { version = "1", optional = true }
+cosmic-panel-config = { git = "https://github.com/pop-os/cosmic-panel", optional = true }
 # The theme data model is shared with the rest of COSMIC, so user settings keep working.
 cosmic-theme = { git = "https://github.com/pop-os/libcosmic", default-features = false }
 cosmic-config = { git = "https://github.com/pop-os/libcosmic", default-features = false }

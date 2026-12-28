@@ -11,7 +11,7 @@
 	url = https://github.com/DM-CA-AI-Agent/cosmic-panel.git
 [submodule "cosmic-applets"]
     path = cosmic-applets
-    url = https://github.com/pop-os/cosmic-applets
+	url = https://github.com/DM-CA-AI-Agent/cosmic-applets.git
     branch = master
 [submodule "cosmic-applibrary"]
 	path = cosmic-app-library
