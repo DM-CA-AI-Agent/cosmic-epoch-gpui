@@ -3,7 +3,9 @@
 //! A button that opens a list to choose one thing from.
 
 use gpui::prelude::*;
-use gpui::{App, Global, IntoElement, RenderOnce, SharedString, Window, anchored, deferred, div, px};
+use gpui::{
+    App, Global, IntoElement, RenderOnce, SharedString, Window, anchored, deferred, div, px,
+};
 
 use crate::{Button, ButtonKind, card};
 
