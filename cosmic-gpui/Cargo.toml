@@ -6,12 +6,17 @@ license = "MPL-2.0"
 publish = false
 description = "COSMIC theme and widgets for GPUI"
 
+[features]
+# One running instance per app, activated over D-Bus.
+single-instance = ["dep:zbus"]
+
 [dependencies]
 gpui = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "dae5f99965b8da7f845223060411f6ad9058de72" }
 futures = "0.3"
 log = "0.4"
 unicode-segmentation = "1"
 zeroize = "1"
+zbus = { version = "6", optional = true }
 # The theme data model is shared with the rest of COSMIC, so user settings keep working.
 cosmic-theme = { git = "https://github.com/pop-os/libcosmic", default-features = false }
 cosmic-config = { git = "https://github.com/pop-os/libcosmic", default-features = false }

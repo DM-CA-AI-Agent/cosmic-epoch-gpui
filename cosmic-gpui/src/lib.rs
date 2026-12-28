@@ -3,12 +3,16 @@
 //! COSMIC's theme and widgets, drawn with GPUI.
 
 mod buffer;
+#[cfg(feature = "single-instance")]
+mod single_instance;
 mod table;
 mod text_input;
 mod theme;
 mod widgets;
 
 pub use buffer::{Buffer, Motion};
+#[cfg(feature = "single-instance")]
+pub use single_instance::{Activation, Instance, single_instance};
 pub use table::{Column, ROW_HEIGHT, Sort, Table};
 pub use text_input::{TextInput, TextInputEvent};
 pub use theme::{CosmicTheme, Mode, choose_theme, rgba};

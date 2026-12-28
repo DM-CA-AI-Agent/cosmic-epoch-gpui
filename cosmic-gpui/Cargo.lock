@@ -1194,6 +1194,7 @@ dependencies = [
  "log",
  "sysinfo",
  "unicode-segmentation",
+ "zbus 6.9.0",
  "zeroize",
 ]
 

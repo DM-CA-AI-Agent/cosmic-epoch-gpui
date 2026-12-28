@@ -20,7 +20,7 @@
     branch = master
 [submodule "cosmic-launcher"]
     path = cosmic-launcher
-    url = https://github.com/pop-os/cosmic-launcher
+    url = https://github.com/DM-CA-AI-Agent/cosmic-launcher.git
     branch = master
 [submodule "simple-wrapper"]
     path = simple-wrapper

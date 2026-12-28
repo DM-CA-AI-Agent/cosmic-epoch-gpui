@@ -748,4 +748,38 @@ mod tests {
         cx.simulate_keystrokes("left backspace");
         assert_eq!(text(&input, &mut cx), "b");
     }
+
+    struct Parent {
+        input: Entity<TextInput>,
+        escapes: usize,
+    }
+
+    impl Render for Parent {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .on_key_down(cx.listener(|this, event: &gpui::KeyDownEvent, _, _| {
+                    this.escapes += usize::from(event.keystroke.key == "escape");
+                }))
+                .child(self.input.clone())
+        }
+    }
+
+    #[gpui::test]
+    fn escape_reaches_the_parent_when_the_input_keeps_its_text(cx: &mut TestAppContext) {
+        cx.update(|cx| CosmicTheme::set_mode(crate::theme::Mode::Dark, cx));
+        let (parent, mut cx) = cx.add_window_view(|_, cx| Parent {
+            input: cx.new(|cx| TextInput::new("", cx).keep_text_on_escape()),
+            escapes: 0,
+        });
+        let input = parent.read_with(&cx, |parent, _| parent.input.clone());
+        cx.update(|window, cx| {
+            let focus = input.read(cx).focus.clone();
+            window.focus(&focus, cx);
+        });
+        cx.run_until_parked();
+        cx.simulate_input("ab");
+        cx.simulate_keystrokes("escape");
+        assert_eq!(text(&input, &mut cx), "ab");
+        assert_eq!(parent.read_with(&cx, |parent, _| parent.escapes), 1);
+    }
 }
