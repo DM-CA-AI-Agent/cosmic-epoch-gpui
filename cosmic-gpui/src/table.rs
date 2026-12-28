@@ -3,8 +3,8 @@
 use std::{path::PathBuf, rc::Rc};
 
 use gpui::{
-    App, ElementId, IntoElement, MouseButton, Pixels, Point, RenderOnce, SharedString,
-    UniformListScrollHandle, Window, div, img, prelude::*, px, uniform_list,
+    App, Div, ElementId, IntoElement, MouseButton, Pixels, Point, RenderOnce, SharedString,
+    Stateful, UniformListScrollHandle, Window, div, img, prelude::*, px, uniform_list,
 };
 
 use crate::theme::{CosmicTheme, radius, rgba};
@@ -85,6 +85,7 @@ type Icon = Rc<dyn Fn(usize) -> Option<PathBuf>>;
 type SortHandler = Rc<dyn Fn(Sort, &mut Window, &mut App)>;
 type SelectHandler = Rc<dyn Fn(usize, &mut Window, &mut App)>;
 type Highlight = Rc<dyn Fn(usize) -> bool>;
+type Decorate = Rc<dyn Fn(usize, Stateful<Div>) -> Stateful<Div>>;
 type ContextHandler = Rc<dyn Fn(usize, Point<Pixels>, &mut Window, &mut App)>;
 
 /// A table that only builds the rows on screen. The caller sorts the data; the table
@@ -104,6 +105,7 @@ pub struct Table {
     scroll: Option<UniformListScrollHandle>,
     highlight: Option<Highlight>,
     on_context: Option<ContextHandler>,
+    decorate: Option<Decorate>,
 }
 
 impl Table {
@@ -129,6 +131,7 @@ impl Table {
             scroll: None,
             highlight: None,
             on_context: None,
+            decorate: None,
         }
     }
 
@@ -172,6 +175,15 @@ impl Table {
         handler: impl Fn(usize, Point<Pixels>, &mut Window, &mut App) + 'static,
     ) -> Self {
         self.on_context = Some(Rc::new(handler));
+        self
+    }
+
+    /// Adds to each row as it is built, such as to make it a drag source or target.
+    pub fn decorate_row(
+        mut self,
+        decorate: impl Fn(usize, Stateful<Div>) -> Stateful<Div> + 'static,
+    ) -> Self {
+        self.decorate = Some(Rc::new(decorate));
         self
     }
 
@@ -219,6 +231,7 @@ impl RenderOnce for Table {
             scroll,
             highlight,
             on_context,
+            decorate,
         } = self;
 
         let header = div().flex().border_b_1().border_color(divider).children(
@@ -247,7 +260,7 @@ impl RenderOnce for Table {
         let body = uniform_list("rows", rows, move |range, _, _| {
             range
                 .map(|row| {
-                    div()
+                    let item = div()
                         .id(("row", row))
                         .flex()
                         .w_full()
@@ -290,7 +303,11 @@ impl RenderOnce for Table {
                             } else {
                                 cell_box(spec, cell(row, column))
                             }
-                        }))
+                        }));
+                    match &decorate {
+                        Some(decorate) => decorate(row, item),
+                        None => item,
+                    }
                 })
                 .collect()
         })
