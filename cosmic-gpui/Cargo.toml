@@ -9,8 +9,10 @@ description = "COSMIC theme and widgets for GPUI"
 [features]
 # One running instance per app, activated over D-Bus.
 single-instance = ["dep:zbus"]
+# Tokens that let the app being started come to the front.
+activation = ["dep:anyhow", "dep:wayland-client", "dep:wayland-protocols"]
 # Running in the COSMIC panel.
-applet = ["dep:cosmic-panel-config", "dep:ron", "dep:serde", "dep:anyhow", "dep:gpui_platform", "dep:rustix", "dep:tokio", "dep:wayland-client", "dep:wayland-protocols"]
+applet = ["activation", "dep:cosmic-panel-config", "dep:ron", "dep:serde", "dep:gpui_platform", "dep:rustix", "dep:tokio"]
 
 [dependencies]
 tokio = { version = "1", features = ["rt-multi-thread", "net", "time"], optional = true }
