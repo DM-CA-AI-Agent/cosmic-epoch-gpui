@@ -384,31 +384,6 @@ pub fn area_graph(points: Vec<(f32, f32)>, height: Pixels, cx: &App) -> impl Int
     .h(height)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn fraction_is_clamped_and_never_nan() {
-        assert_eq!(clamp_fraction(1.5), 1.0);
-        assert_eq!(clamp_fraction(-1.0), 0.0);
-        assert_eq!(clamp_fraction(f32::NAN), 0.0);
-    }
-
-    #[test]
-    fn graph_spans_the_width_and_puts_the_maximum_on_top() {
-        assert_eq!(
-            graph_points(&[0.0, 50.0, 100.0], 100.0),
-            vec![(0.0, 1.0), (0.5, 0.5), (1.0, 0.0)]
-        );
-    }
-
-    #[test]
-    fn graph_with_no_scale_stays_on_the_baseline() {
-        assert_eq!(graph_points(&[3.0], 0.0), vec![(0.0, 1.0)]);
-    }
-}
-
 /// An on/off switch. Add `on_click` to flip it.
 pub fn switch(id: impl Into<ElementId>, on: bool, cx: &App) -> Stateful<Div> {
     let theme = CosmicTheme::get(cx);
@@ -435,4 +410,29 @@ pub fn switch(id: impl Into<ElementId>, on: bool, cx: &App) -> Stateful<Div> {
                 .rounded_full()
                 .bg(rgba(theme.accent_button.on)),
         )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fraction_is_clamped_and_never_nan() {
+        assert_eq!(clamp_fraction(1.5), 1.0);
+        assert_eq!(clamp_fraction(-1.0), 0.0);
+        assert_eq!(clamp_fraction(f32::NAN), 0.0);
+    }
+
+    #[test]
+    fn graph_spans_the_width_and_puts_the_maximum_on_top() {
+        assert_eq!(
+            graph_points(&[0.0, 50.0, 100.0], 100.0),
+            vec![(0.0, 1.0), (0.5, 0.5), (1.0, 0.0)]
+        );
+    }
+
+    #[test]
+    fn graph_with_no_scale_stays_on_the_baseline() {
+        assert_eq!(graph_points(&[3.0], 0.0), vec![(0.0, 1.0)]);
+    }
 }
