@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 
+use std::time::Duration;
+
 use gpui::{
-    AnyElement, App, ClickEvent, Div, ElementId, FontWeight, IntoElement, PathBuilder, Pixels,
-    RenderOnce, SharedString, Stateful, Window, canvas, div, point, prelude::*, px, relative,
+    Animation, AnimationExt, AnyElement, App, ClickEvent, Div, ElementId, FontWeight, IntoElement,
+    PathBuilder, Pixels, RenderOnce, Rgba, SharedString, Stateful, Window, canvas, div, point,
+    prelude::*, px, relative,
 };
 
 use crate::theme::{CosmicTheme, radius, rgba};
@@ -382,6 +385,21 @@ pub fn area_graph(points: Vec<(f32, f32)>, height: Pixels, cx: &App) -> impl Int
     )
     .w_full()
     .h(height)
+}
+
+/// Three dots which light up in turn, for work of unknown length.
+pub fn spinner(id: impl Into<ElementId>, color: Rgba) -> impl IntoElement {
+    let dots = (0..3).map(move |_| div().size(px(4.0)).rounded_full().bg(color));
+    div()
+        .flex()
+        .flex_none()
+        .gap(px(3.0))
+        .children(dots)
+        .with_animation(
+            id,
+            Animation::new(Duration::from_millis(900)).repeat(),
+            |row, delta| row.opacity(0.35 + 0.65 * (1.0 - (2.0 * delta - 1.0).abs())),
+        )
 }
 
 /// An on/off switch. Add `on_click` to flip it.
