@@ -7,12 +7,17 @@
 //! from `COSMIC_PANEL_*` environment variables.
 
 use std::cell::Cell;
+use std::os::fd::{FromRawFd, RawFd};
+use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
 use std::process::Command;
 use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
+use cosmic_config::{Config, CosmicConfigEntry};
 pub use cosmic_panel_config::{CosmicPanelBackground, PanelAnchor, PanelSize};
+use futures::{StreamExt, channel::mpsc};
 use gpui::{
     AnyElement, AnyWindowHandle, App, Bounds, Context, Div, ElementId, Entity, Pixels, Point,
     Render, SharedString, Size, Stateful, Task, Window, WindowBackgroundAppearance, WindowBounds,
@@ -269,6 +274,18 @@ impl Applet {
         self.button(id, cx)
             .child(crate::icon(path, self.icon_size(true), color))
     }
+
+    /// [`Applet::button`] showing a short text.
+    pub fn text_button(
+        &self,
+        id: impl Into<ElementId>,
+        text: impl Into<SharedString>,
+        cx: &App,
+    ) -> Stateful<Div> {
+        self.button(id, cx)
+            .px(self.padding().0)
+            .child(self.text(text))
+    }
 }
 
 /// Starts `command` and forgets about it. Returns whether it started.
@@ -304,14 +321,73 @@ pub fn launch_activated(mut command: Command, window: &Window, cx: &mut App) -> 
     })
 }
 
+/// The socket with access to privileged protocols, if the panel handed one
+/// over. Only the first call gets it.
+pub fn privileged_socket() -> Option<UnixStream> {
+    static TAKEN: AtomicBool = AtomicBool::new(false);
+    let fd = privileged_socket_fd()?;
+    if TAKEN.swap(true, Ordering::Relaxed) {
+        return None;
+    }
+    // SAFETY: the panel opened this descriptor for this process to own, and the
+    // flag above makes this the only owner.
+    Some(unsafe { UnixStream::from_raw_fd(fd) })
+}
+
+fn privileged_socket_fd() -> Option<RawFd> {
+    std::env::var("X_PRIVILEGED_WAYLAND_SOCKET")
+        .ok()
+        .and_then(|fd| fd.parse::<RawFd>().ok())
+        .filter(|fd| *fd > 2)
+}
+
+/// Reads the configuration of `id` and calls `apply` whenever it changes.
+/// Returns what it says now.
+pub fn follow_config<C, V>(
+    id: &'static str,
+    cx: &mut Context<V>,
+    apply: impl Fn(&mut V, C, &mut Context<V>) + 'static,
+) -> C
+where
+    C: CosmicConfigEntry + Default + 'static,
+    V: 'static,
+{
+    let load = |store: &Config| C::get_entry(store).unwrap_or_else(|(_, fallback)| fallback);
+    let store = match Config::new(id, C::VERSION) {
+        Ok(store) => store,
+        Err(error) => {
+            log::warn!("no configuration for {id}: {error}");
+            return C::default();
+        }
+    };
+    let current = load(&store);
+    let (sender, mut changes) = mpsc::unbounded();
+    match store.watch(move |_, _| {
+        sender.unbounded_send(()).ok();
+    }) {
+        Ok(watcher) => cx
+            .spawn(async move |this, cx| {
+                let _watcher = watcher;
+                while changes.next().await.is_some() {
+                    let updated = load(&store);
+                    if this
+                        .update(cx, |this, cx| apply(this, updated, cx))
+                        .is_err()
+                    {
+                        break;
+                    }
+                }
+            })
+            .detach(),
+        Err(error) => log::warn!("not following changes to {id}: {error}"),
+    }
+    current
+}
+
 /// The panel may hand an applet a socket with access to privileged protocols.
 /// Programs the applet starts must not inherit it.
 fn keep_privileged_socket_private() {
-    let Some(fd) = std::env::var("X_PRIVILEGED_WAYLAND_SOCKET")
-        .ok()
-        .and_then(|fd| fd.parse::<std::os::fd::RawFd>().ok())
-        .filter(|fd| *fd > 2)
-    else {
+    let Some(fd) = privileged_socket_fd() else {
         return;
     };
     // SAFETY: only the descriptor's flags are changed, and a closed or unknown
