@@ -1,0 +1,19 @@
+[package]
+name = "cosmic-gpui"
+version = "0.1.0"
+edition = "2024"
+license = "MPL-2.0"
+publish = false
+description = "COSMIC theme and widgets for GPUI"
+
+[dependencies]
+gpui = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "dae5f99965b8da7f845223060411f6ad9058de72" }
+# The theme data model is shared with the rest of COSMIC, so user settings keep working.
+cosmic-theme = { git = "https://github.com/pop-os/libcosmic", default-features = false }
+cosmic-config = { git = "https://github.com/pop-os/libcosmic", default-features = false }
+
+[dev-dependencies]
+gpui_platform = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "dae5f99965b8da7f845223060411f6ad9058de72", features = ["font-kit", "wayland", "x11"] }
+sysinfo = "0.37"
+
+[workspace]
