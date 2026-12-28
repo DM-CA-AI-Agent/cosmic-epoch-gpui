@@ -250,6 +250,7 @@ pub struct Button {
     label: SharedString,
     kind: ButtonKind,
     selected: bool,
+    disabled: bool,
     tab_index: isize,
     on_click: Option<ClickHandler>,
 }
@@ -261,6 +262,7 @@ impl Button {
             label: label.into(),
             kind: ButtonKind::Standard,
             selected: false,
+            disabled: false,
             tab_index: 0,
             on_click: None,
         }
@@ -274,6 +276,12 @@ impl Button {
 
     pub fn kind(mut self, kind: ButtonKind) -> Self {
         self.kind = kind;
+        self
+    }
+
+    /// A button that can't be pressed yet.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
         self
     }
 
@@ -304,10 +312,8 @@ impl RenderOnce for Button {
         // The text colour of the surface, which stands out on every kind of button.
         let ring = rgba(theme.background(false).on);
         let base = rgba(colors.base);
-        div()
+        let button = div()
             .id(self.id)
-            // Focusable, so that Enter and Space press it.
-            .tab_index(self.tab_index)
             .border_2()
             .border_color(base)
             .focus_visible(move |s| s.border_color(ring))
@@ -323,11 +329,17 @@ impl RenderOnce for Button {
                 b.bg(rgba(colors.selected))
                     .text_color(rgba(theme.accent_text_color()))
             })
+            .child(self.label);
+        if self.disabled {
+            return button.opacity(0.5);
+        }
+        button
+            // Focusable, so that Enter and Space press it.
+            .tab_index(self.tab_index)
             .cursor_pointer()
             .hover(move |s| s.bg(hover))
             .active(move |s| s.bg(pressed))
             .when_some(self.on_click, |b, handler| b.on_click(handler))
-            .child(self.label)
     }
 }
 

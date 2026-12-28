@@ -147,6 +147,16 @@ impl TextInput {
         cx.notify();
     }
 
+    /// Changes what an empty field says, such as after a change of language.
+    pub fn set_placeholder(
+        &mut self,
+        placeholder: impl Into<SharedString>,
+        cx: &mut Context<Self>,
+    ) {
+        self.placeholder = placeholder.into();
+        cx.notify();
+    }
+
     pub fn text(&self) -> &str {
         self.buffer.text()
     }
