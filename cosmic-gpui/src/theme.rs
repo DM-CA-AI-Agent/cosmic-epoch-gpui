@@ -64,7 +64,7 @@ impl CosmicTheme {
             Mode::Dark => true,
             Mode::Light => false,
         };
-        cx.set_global(Self(choose_theme(load(mode), dark)));
+        cx.set_global(Self(choose_theme(load(dark), dark)));
         cx.refresh_windows();
     }
 
@@ -99,12 +99,15 @@ fn desktop_prefers_dark() -> bool {
 }
 
 // The shape is cosmic-theme's own, so that its partial themes reach `choose_theme`.
+//
+// Not `Theme::get_active`: that gives up on the user's theme when the light or
+// dark setting has never been written.
 #[allow(clippy::result_large_err)]
-fn load(mode: Mode) -> Result<Theme, (Vec<cosmic_config::Error>, Theme)> {
-    let (config, fallback) = match mode {
-        Mode::System => return Theme::get_active(),
-        Mode::Dark => (Theme::dark_config(), Theme::dark_default()),
-        Mode::Light => (Theme::light_config(), Theme::light_default()),
+fn load(dark: bool) -> Result<Theme, (Vec<cosmic_config::Error>, Theme)> {
+    let (config, fallback) = if dark {
+        (Theme::dark_config(), Theme::dark_default())
+    } else {
+        (Theme::light_config(), Theme::light_default())
     };
     match config {
         Ok(config) => Theme::get_entry(&config),
