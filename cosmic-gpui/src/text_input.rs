@@ -120,7 +120,8 @@ impl TextInput {
 
     fn with_buffer(placeholder: SharedString, buffer: Buffer, cx: &mut Context<Self>) -> Self {
         Self {
-            focus: cx.focus_handle(),
+            // Tab moves between a form's fields.
+            focus: cx.focus_handle().tab_stop(true),
             placeholder,
             buffer,
             clear_on_escape: true,
