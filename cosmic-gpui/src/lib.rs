@@ -2,6 +2,7 @@
 
 //! COSMIC's theme and widgets, drawn with GPUI.
 
+mod about;
 #[cfg(feature = "applet")]
 mod activation;
 #[cfg(feature = "applet")]
@@ -18,6 +19,7 @@ mod theme;
 mod widgets;
 mod window;
 
+pub use about::about;
 pub use buffer::{Buffer, Motion};
 pub use dropdown::{Dropdown, OpenDropdown};
 pub use icon::{icon, lookup_icon, rgba_image};
