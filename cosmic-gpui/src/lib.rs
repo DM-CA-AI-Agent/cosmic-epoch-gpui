@@ -22,7 +22,7 @@ mod window;
 pub use about::about;
 pub use buffer::{Buffer, Motion};
 pub use dropdown::{Dropdown, OpenDropdown};
-pub use icon::{icon, lookup_icon, rgba_image};
+pub use icon::{icon, lookup_icon, lookup_themed_icon, rgba_image};
 #[cfg(feature = "single-instance")]
 pub use single_instance::{Activation, Instance, single_instance};
 pub use slider::Slider;

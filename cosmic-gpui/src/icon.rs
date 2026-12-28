@@ -21,6 +21,15 @@ pub fn lookup_icon(name: &str) -> Option<PathBuf> {
         .find()
 }
 
+/// Finds `name` in the icon theme of that folder name, to preview a theme.
+/// This reads the disk.
+pub fn lookup_themed_icon(name: &str, theme: &str) -> Option<PathBuf> {
+    cosmic_freedesktop_icons::lookup(name)
+        .with_theme(theme)
+        .with_size(48)
+        .find()
+}
+
 /// Draws an icon file. An SVG is tinted with `color`, as symbolic icons expect;
 /// other formats are drawn as they are.
 pub fn icon(path: PathBuf, size: Pixels, color: Rgba) -> AnyElement {
