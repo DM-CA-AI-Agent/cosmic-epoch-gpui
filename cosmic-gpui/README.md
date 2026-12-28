@@ -12,4 +12,7 @@ The theme comes from the `cosmic-theme` and `cosmic-config` crates, so users' ex
 settings apply. Those two crates still depend on small iced crates (`iced_core`,
 `iced_futures`); removing that is part of the final cleanup.
 
-Not yet covered: live theme reload, text input, menus, dialogs and tables.
+Covered so far: theme (with live reload), text styles, cards, buttons, navigation,
+progress bars, graphs, sortable and selectable tables, and a basic search box. Not
+yet covered: menus, dropdowns, dialogs and full text editing (cursor, selection,
+clipboard, input methods).

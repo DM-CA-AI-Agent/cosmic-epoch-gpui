@@ -186,7 +186,7 @@ impl RenderOnce for NavItem {
     }
 }
 
-/// The window layout COSMIC apps share: a sidebar next to scrolling content.
+/// The window layout COSMIC apps share: a sidebar next to the content.
 pub fn app_shell(sidebar: Vec<AnyElement>, content: impl IntoElement, cx: &App) -> Div {
     let theme = CosmicTheme::get(cx);
     let background = theme.background(false);
@@ -211,13 +211,158 @@ pub fn app_shell(sidebar: Vec<AnyElement>, content: impl IntoElement, cx: &App) 
         )
         .child(
             div()
-                .id("content")
+                .flex()
+                .flex_col()
                 .flex_1()
                 .min_w_0()
-                .overflow_y_scroll()
+                .min_h_0()
                 .p(pad)
                 .child(content),
         )
+}
+
+/// Content that scrolls when it is taller than the space it is given.
+pub fn scroll(id: impl Into<ElementId>, content: impl IntoElement) -> Stateful<Div> {
+    div()
+        .id(id)
+        .flex_1()
+        .min_h_0()
+        .overflow_y_scroll()
+        .child(content)
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum ButtonKind {
+    #[default]
+    Standard,
+    Destructive,
+    Text,
+}
+
+#[derive(IntoElement)]
+pub struct Button {
+    id: ElementId,
+    label: SharedString,
+    kind: ButtonKind,
+    selected: bool,
+    on_click: Option<ClickHandler>,
+}
+
+impl Button {
+    pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
+        Self {
+            id: id.into(),
+            label: label.into(),
+            kind: ButtonKind::Standard,
+            selected: false,
+            on_click: None,
+        }
+    }
+
+    pub fn kind(mut self, kind: ButtonKind) -> Self {
+        self.kind = kind;
+        self
+    }
+
+    pub fn selected(mut self, selected: bool) -> Self {
+        self.selected = selected;
+        self
+    }
+
+    pub fn on_click(
+        mut self,
+        handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_click = Some(Box::new(handler));
+        self
+    }
+}
+
+impl RenderOnce for Button {
+    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = CosmicTheme::get(cx);
+        let colors = match self.kind {
+            ButtonKind::Standard => &theme.button,
+            ButtonKind::Destructive => &theme.destructive_button,
+            ButtonKind::Text => &theme.text_button,
+        };
+        let (hover, pressed) = (rgba(colors.hover), rgba(colors.pressed));
+        div()
+            .id(self.id)
+            .flex()
+            .flex_shrink_0()
+            .justify_center()
+            .px(px(theme.space_s().into()))
+            .py(px(theme.space_xxxs().into()))
+            .rounded(radius(theme.radius_xl()))
+            .bg(rgba(colors.base))
+            .text_color(rgba(colors.on))
+            .when(self.selected, |b| {
+                b.bg(rgba(colors.selected))
+                    .text_color(rgba(theme.accent_text_color()))
+            })
+            .cursor_pointer()
+            .hover(move |s| s.bg(hover))
+            .active(move |s| s.bg(pressed))
+            .when_some(self.on_click, |b, handler| b.on_click(handler))
+            .child(self.label)
+    }
+}
+
+/// A filled line graph over a grid. Points are in the unit square, y growing downwards.
+pub fn area_graph(points: Vec<(f32, f32)>, height: Pixels, cx: &App) -> impl IntoElement {
+    let theme = CosmicTheme::get(cx);
+    let line = rgba(theme.accent_color());
+    let mut fill = line;
+    fill.a *= 0.5;
+    let background = rgba(theme.bg_component_color());
+    canvas(
+        |_, _, _| {},
+        move |bounds, _, window, _| {
+            window.paint_quad(gpui::fill(bounds, background));
+            let at = |x: f32, y: f32| {
+                point(
+                    bounds.left() + bounds.size.width * x,
+                    bounds.top() + bounds.size.height * y,
+                )
+            };
+            // Grid: six columns (ten seconds each) and five rows.
+            let columns = (1..6).map(|i| (at(i as f32 / 6.0, 0.0), at(i as f32 / 6.0, 1.0)));
+            let rows = (1..5).map(|i| (at(0.0, i as f32 / 5.0), at(1.0, i as f32 / 5.0)));
+            for (from, to) in columns.chain(rows) {
+                let mut grid = PathBuilder::stroke(px(1.0));
+                grid.move_to(from);
+                grid.line_to(to);
+                if let Ok(grid) = grid.build() {
+                    window.paint_path(grid, fill);
+                }
+            }
+            let (Some(first), Some(last)) = (points.first(), points.last()) else {
+                return;
+            };
+            if points.len() < 2 {
+                return;
+            }
+            let mut area = PathBuilder::fill();
+            area.move_to(at(first.0, 1.0));
+            let mut stroke = PathBuilder::stroke(px(1.5));
+            stroke.move_to(at(first.0, first.1));
+            for &(x, y) in &points {
+                area.line_to(at(x, y));
+                stroke.line_to(at(x, y));
+            }
+            area.line_to(at(last.0, 1.0));
+            area.close();
+            if let Ok(area) = area.build() {
+                window.paint_path(area, fill);
+            }
+            if let Ok(stroke) = stroke.build() {
+                window.paint_path(stroke, line);
+            }
+        },
+    )
+    .w_full()
+    .h(height)
 }
 
 #[cfg(test)]

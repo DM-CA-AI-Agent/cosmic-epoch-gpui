@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: MPL-2.0
 
-use std::rc::Rc;
+use std::{path::PathBuf, rc::Rc};
 
 use gpui::{
-    App, ElementId, IntoElement, RenderOnce, SharedString, Window, div, prelude::*, px,
+    App, ElementId, IntoElement, RenderOnce, SharedString, Window, div, img, prelude::*, px,
     uniform_list,
 };
 
 use crate::theme::{CosmicTheme, radius, rgba};
+
+/// Height of the header and of every row, so callers can size a table to its rows.
+pub const ROW_HEIGHT: f32 = 32.0;
 
 /// Which column a table is ordered by, and in which direction.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -33,17 +36,39 @@ impl Sort {
 #[derive(Clone, Debug)]
 pub struct Column {
     pub title: SharedString,
-    pub width: f32,
+    /// `None` takes the space the other columns leave.
+    pub width: Option<f32>,
     /// Numbers are right-aligned and sort largest first.
     pub numeric: bool,
+    /// Cells show the image given by [`Table::icon`] instead of text.
+    pub icon: bool,
 }
 
 impl Column {
     pub fn text(title: impl Into<SharedString>, width: f32) -> Self {
         Self {
             title: title.into(),
-            width,
+            width: Some(width),
             numeric: false,
+            icon: false,
+        }
+    }
+
+    /// A text column that takes the remaining space.
+    pub fn fill(title: impl Into<SharedString>) -> Self {
+        Self {
+            title: title.into(),
+            width: None,
+            numeric: false,
+            icon: false,
+        }
+    }
+
+    /// A column of images.
+    pub fn icon(title: impl Into<SharedString>, width: f32) -> Self {
+        Self {
+            icon: true,
+            ..Self::text(title, width)
         }
     }
 
@@ -56,7 +81,9 @@ impl Column {
 }
 
 type Cell = Rc<dyn Fn(usize, usize) -> SharedString>;
+type Icon = Rc<dyn Fn(usize) -> Option<PathBuf>>;
 type SortHandler = Rc<dyn Fn(Sort, &mut Window, &mut App)>;
+type SelectHandler = Rc<dyn Fn(usize, &mut Window, &mut App)>;
 
 /// A table that only builds the rows on screen. The caller sorts the data; the table
 /// shows the current order and reports header clicks.
@@ -67,7 +94,10 @@ pub struct Table {
     rows: usize,
     sort: Sort,
     cell: Cell,
+    icon: Option<Icon>,
     on_sort: Option<SortHandler>,
+    selected: Option<usize>,
+    on_select: Option<SelectHandler>,
 }
 
 impl Table {
@@ -85,8 +115,27 @@ impl Table {
             rows,
             sort,
             cell: Rc::new(cell),
+            icon: None,
             on_sort: None,
+            selected: None,
+            on_select: None,
         }
+    }
+
+    /// The image for each row of an icon column.
+    pub fn icon(mut self, icon: impl Fn(usize) -> Option<PathBuf> + 'static) -> Self {
+        self.icon = Some(Rc::new(icon));
+        self
+    }
+
+    pub fn selected(mut self, row: Option<usize>) -> Self {
+        self.selected = row;
+        self
+    }
+
+    pub fn on_select(mut self, handler: impl Fn(usize, &mut Window, &mut App) + 'static) -> Self {
+        self.on_select = Some(Rc::new(handler));
+        self
     }
 
     pub fn on_sort(mut self, handler: impl Fn(Sort, &mut Window, &mut App) + 'static) -> Self {
@@ -97,8 +146,10 @@ impl Table {
 
 fn cell_box(column: &Column, content: SharedString) -> gpui::Div {
     div()
-        .w(px(column.width))
-        .flex_shrink_0()
+        .map(|cell| match column.width {
+            Some(width) => cell.w(px(width)).flex_shrink_0(),
+            None => cell.flex_1().min_w_0(),
+        })
         .px_2()
         .truncate()
         .when(column.numeric, |cell| cell.text_right())
@@ -111,6 +162,7 @@ impl RenderOnce for Table {
         let layer = theme.primary(false);
         let (divider, hover) = (rgba(layer.divider), rgba(theme.list_button.hover));
         let row_radius = radius(theme.radius_s());
+        let (accent, on_accent) = (rgba(theme.accent_color()), rgba(theme.on_accent_color()));
 
         let Self {
             id,
@@ -118,7 +170,10 @@ impl RenderOnce for Table {
             rows,
             sort,
             cell,
+            icon,
             on_sort,
+            selected,
+            on_select,
         } = self;
 
         let header = div().flex().border_b_1().border_color(divider).children(
@@ -132,7 +187,8 @@ impl RenderOnce for Table {
                 let on_sort = on_sort.clone();
                 cell_box(column, format!("{}{arrow}", column.title).into())
                     .id(("header", index))
-                    .py_1()
+                    .h(px(ROW_HEIGHT))
+                    .line_height(px(ROW_HEIGHT))
                     .font_weight(gpui::FontWeight::BOLD)
                     .cursor_pointer()
                     .on_click(move |_, window, cx| {
@@ -149,15 +205,29 @@ impl RenderOnce for Table {
                     div()
                         .id(("row", row))
                         .flex()
-                        .py_1()
+                        .w_full()
+                        .h(px(ROW_HEIGHT))
+                        .items_center()
                         .rounded(row_radius)
-                        .hover(move |style| style.bg(hover))
-                        .children(
-                            columns
-                                .iter()
-                                .enumerate()
-                                .map(|(column, spec)| cell_box(spec, cell(row, column))),
-                        )
+                        .map(|item| {
+                            if selected == Some(row) {
+                                item.bg(accent).text_color(on_accent)
+                            } else {
+                                item.hover(move |style| style.bg(hover))
+                            }
+                        })
+                        .when_some(on_select.clone(), |item, on_select| {
+                            item.on_click(move |_, window, cx| on_select(row, window, cx))
+                        })
+                        .children(columns.iter().enumerate().map(|(column, spec)| {
+                            if spec.icon {
+                                let source = icon.as_ref().and_then(|icon| icon(row));
+                                cell_box(spec, SharedString::default())
+                                    .children(source.map(|path| img(path).size(px(24.0))))
+                            } else {
+                                cell_box(spec, cell(row, column))
+                            }
+                        }))
                 })
                 .collect()
         })

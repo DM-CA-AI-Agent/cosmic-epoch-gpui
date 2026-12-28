@@ -192,7 +192,7 @@ impl Render for Dashboard {
                 _ => self.cores(cx),
             });
 
-        app_shell(sidebar, content, cx)
+        app_shell(sidebar, scroll("page", content), cx)
     }
 }
 
