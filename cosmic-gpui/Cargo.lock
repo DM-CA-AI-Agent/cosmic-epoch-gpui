@@ -1002,6 +1002,7 @@ dependencies = [
  "cosmic-theme",
  "gpui",
  "gpui_platform",
+ "log",
  "sysinfo",
 ]
 

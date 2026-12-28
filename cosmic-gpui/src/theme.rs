@@ -25,13 +25,23 @@ impl CosmicTheme {
 
 /// Decides which theme to use when loading the user's settings.
 ///
-/// A failed load still carries a best-effort theme: every setting that could be
-/// read, with defaults for the rest.
+/// If any setting is broken, the whole default theme is used so that colours stay
+/// consistent. The user's light or dark mode is kept. Settings that were simply
+/// never written are not errors.
 pub fn choose_theme(loaded: Result<Theme, (Vec<cosmic_config::Error>, Theme)>) -> Theme {
-    // TODO(Daniel): choose the policy for a partly broken theme. See the thread.
-    match loaded {
-        Ok(theme) => theme,
-        Err((_errors, partial)) => partial,
+    let (errors, partial) = match loaded {
+        Ok(theme) => return theme,
+        Err(failed) => failed,
+    };
+    let broken: Vec<_> = errors.iter().filter(|error| error.is_err()).collect();
+    if broken.is_empty() {
+        return partial;
+    }
+    log::warn!("using the default theme, could not load the user's: {broken:?}");
+    if partial.is_dark {
+        Theme::dark_default()
+    } else {
+        Theme::light_default()
     }
 }
 
@@ -60,10 +70,24 @@ mod tests {
         assert_eq!((c.r, c.g, c.b, c.a), (0.1, 0.2, 0.3, 0.4));
     }
 
+    fn edited_light_theme() -> Theme {
+        let mut theme = Theme::light_default();
+        theme.name = "edited".into();
+        theme
+    }
+
     #[test]
-    fn partial_theme_is_kept_when_loading_reports_errors() {
-        let partial = Theme::light_default();
-        let chosen = choose_theme(Err((Vec::new(), partial)));
+    fn broken_theme_falls_back_to_a_whole_default_of_the_same_mode() {
+        let error = cosmic_config::Error::from(std::io::Error::other("unreadable"));
+        let chosen = choose_theme(Err((vec![error], edited_light_theme())));
+        assert_eq!(chosen.name, Theme::light_default().name);
         assert!(!chosen.is_dark);
+    }
+
+    #[test]
+    fn settings_that_were_never_written_do_not_discard_the_theme() {
+        let missing = cosmic_config::Error::NotFound;
+        let chosen = choose_theme(Err((vec![missing], edited_light_theme())));
+        assert_eq!(chosen.name, "edited");
     }
 }
