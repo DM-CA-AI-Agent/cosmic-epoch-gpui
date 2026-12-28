@@ -8,6 +8,7 @@ mod activation;
 #[cfg(feature = "applet")]
 pub mod applet;
 mod buffer;
+mod color_picker;
 mod dropdown;
 mod icon;
 #[cfg(feature = "single-instance")]
@@ -21,6 +22,7 @@ mod window;
 
 pub use about::about;
 pub use buffer::{Buffer, Motion};
+pub use color_picker::{ColorPicker, Hsv};
 pub use dropdown::{Dropdown, OpenDropdown};
 pub use icon::{icon, lookup_icon, lookup_themed_icon, rgba_image};
 #[cfg(feature = "single-instance")]
