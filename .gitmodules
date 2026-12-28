@@ -116,8 +116,7 @@
 	branch = master
 [submodule "cosmic-osk"]
 	path = cosmic-osk
-	url = https://github.com/pop-os/cosmic-osk
-	branch = master
+	url = https://github.com/DM-CA-AI-Agent/cosmic-osk.git
 [submodule "cosmic-viewer"]
 	path = cosmic-viewer
 	url = https://github.com/pop-os/cosmic-viewer.git
