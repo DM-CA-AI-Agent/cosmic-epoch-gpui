@@ -8,6 +8,7 @@
 
 use std::cell::Cell;
 use std::path::PathBuf;
+use std::process::Command;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -268,6 +269,39 @@ impl Applet {
         self.button(id, cx)
             .child(crate::icon(path, self.icon_size(true), color))
     }
+}
+
+/// Starts `command` and forgets about it. Returns whether it started.
+pub fn launch(mut command: Command) -> bool {
+    match command.spawn() {
+        Ok(mut child) => {
+            // Wait for it, so that it does not stay behind as a zombie.
+            std::thread::spawn(move || {
+                let _ = child.wait();
+            });
+            true
+        }
+        Err(error) => {
+            log::error!("could not start {:?}: {error}", command.get_program());
+            false
+        }
+    }
+}
+
+/// [`launch`]es `command` with a token which lets it take the focus. Call it
+/// while handling the click, and keep the window open until the task is done.
+pub fn launch_activated(mut command: Command, window: &Window, cx: &mut App) -> Task<()> {
+    let token = window.request_activation_token();
+    cx.spawn(async move |_| {
+        if let Some(token) = token
+            && let Ok(token) = token.await
+        {
+            command
+                .env("XDG_ACTIVATION_TOKEN", &token)
+                .env("DESKTOP_STARTUP_ID", &token);
+        }
+        launch(command);
+    })
 }
 
 /// The panel may hand an applet a socket with access to privileged protocols.

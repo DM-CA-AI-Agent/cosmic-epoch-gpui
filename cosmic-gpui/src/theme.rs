@@ -150,7 +150,7 @@ pub fn rgba(color: Srgba) -> Rgba {
 }
 
 /// COSMIC gives each corner radius as four values. The first is used for all corners.
-pub(crate) fn radius(corners: [f32; 4]) -> Pixels {
+pub fn radius(corners: [f32; 4]) -> Pixels {
     px(corners[0])
 }
 
