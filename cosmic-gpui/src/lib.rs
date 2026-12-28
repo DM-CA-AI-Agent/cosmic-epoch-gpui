@@ -23,7 +23,7 @@ pub use icon::{icon, lookup_icon, rgba_image};
 pub use single_instance::{Activation, Instance, single_instance};
 pub use slider::Slider;
 pub use table::{Column, ROW_HEIGHT, Sort, Table};
-pub use text_input::{TextInput, TextInputEvent};
+pub use text_input::{TextInput, TextInputEvent, form};
 pub use theme::{CosmicTheme, Mode, choose_theme, radius, rgba};
 pub use widgets::*;
 pub use window::*;

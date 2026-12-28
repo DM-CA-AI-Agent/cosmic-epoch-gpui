@@ -7,10 +7,11 @@ use std::ops::Range;
 use gpui::{
     App, Bounds, ClipboardItem, ClipboardKind, ContentMask, Context, CursorStyle, Element,
     ElementId, ElementInputHandler, Entity, EntityInputHandler, EventEmitter, FocusHandle,
-    Focusable, GlobalElementId, InspectorElementId, IntoElement, KeyBinding, LayoutId, MouseButton,
-    MouseDownEvent, MouseMoveEvent, MouseUpEvent, PaintQuad, Pixels, Point, Render, ShapedLine,
-    SharedString, Style, TextAlign, TextInputConfiguration, TextRun, UTF16Selection,
-    UnderlineStyle, Window, actions, div, fill, point, prelude::*, px, relative, size,
+    Focusable, GlobalElementId, InspectorElementId, InteractiveElement, IntoElement, KeyBinding,
+    LayoutId, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, PaintQuad, Pixels, Point,
+    Render, ShapedLine, SharedString, Style, TextAlign, TextInputConfiguration, TextRun,
+    UTF16Selection, UnderlineStyle, Window, actions, div, fill, point, prelude::*, px, relative,
+    size,
 };
 
 use crate::buffer::{Buffer, Motion};
@@ -41,10 +42,22 @@ actions!(
         Paste,
         Submit,
         Escape,
+        FocusNext,
+        FocusPrevious,
     ]
 );
 
 const CONTEXT: &str = "CosmicTextInput";
+const FORM: &str = "CosmicForm";
+
+/// Makes Tab and Shift-Tab move between everything focusable in `element`,
+/// buttons as well as fields.
+pub fn form<E: InteractiveElement>(element: E) -> E {
+    element
+        .key_context(FORM)
+        .on_action(|_: &FocusNext, window, cx| window.focus_next(cx))
+        .on_action(|_: &FocusPrevious, window, cx| window.focus_prev(cx))
+}
 
 pub(crate) fn bind_keys(cx: &mut App) {
     fn bind<A: gpui::Action>(keys: &'static str, action: A) -> KeyBinding {
@@ -74,6 +87,14 @@ pub(crate) fn bind_keys(cx: &mut App) {
         bind("ctrl-v", Paste),
         bind("enter", Submit),
         bind("escape", Escape),
+    ]);
+    cx.bind_keys([
+        KeyBinding::new("tab", FocusNext, Some("CosmicTextInput || CosmicForm")),
+        KeyBinding::new(
+            "shift-tab",
+            FocusPrevious,
+            Some("CosmicTextInput || CosmicForm"),
+        ),
     ]);
 }
 
@@ -660,6 +681,8 @@ impl Render for TextInput {
             cx.notify();
         }))
         .on_action(cx.listener(|_, _: &Submit, _, cx| cx.emit(TextInputEvent::Submitted)))
+        .on_action(|_: &FocusNext, window, cx| window.focus_next(cx))
+        .on_action(|_: &FocusPrevious, window, cx| window.focus_prev(cx))
         .on_action(cx.listener(Self::copy))
         .on_action(cx.listener(Self::cut))
         .on_action(cx.listener(Self::paste))
