@@ -1234,6 +1234,7 @@ dependencies = [
  "rustix 1.1.7",
  "serde",
  "sysinfo",
+ "tokio",
  "unicode-segmentation",
  "zbus 6.9.0",
  "zeroize",

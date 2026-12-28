@@ -7,11 +7,13 @@
 //! from `COSMIC_PANEL_*` environment variables.
 
 use std::cell::Cell;
+use std::future::Future;
 use std::os::fd::{FromRawFd, RawFd};
 use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
 use std::process::Command;
 use std::rc::Rc;
+use std::sync::LazyLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
@@ -285,6 +287,23 @@ impl Applet {
         self.button(id, cx)
             .px(self.padding().0)
             .child(self.text(text))
+    }
+}
+
+/// Runs `future` on the applet's tokio runtime. zbus and the services built on
+/// it need tokio, which GPUI does not run.
+pub fn spawn_tokio(future: impl Future<Output = ()> + Send + 'static) {
+    static RUNTIME: LazyLock<std::io::Result<tokio::runtime::Runtime>> = LazyLock::new(|| {
+        tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(1)
+            .enable_all()
+            .build()
+    });
+    match RUNTIME.as_ref() {
+        Ok(runtime) => {
+            runtime.spawn(future);
+        }
+        Err(error) => log::error!("could not start the tokio runtime: {error}"),
     }
 }
 

@@ -9,8 +9,12 @@ description = "System services and installed apps that COSMIC components share, 
 [features]
 # Finding and starting installed applications.
 applications = ["dep:cosmic-launch", "dep:freedesktop-desktop-entry", "dep:notify"]
+# The screen reader, magnifier and screen filters.
+accessibility = ["dep:a11y-zbus", "dep:cctk"]
 
 [dependencies]
+a11y-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings", optional = true }
+cctk = { git = "https://github.com/pop-os/cosmic-protocols", package = "cosmic-client-toolkit", optional = true }
 cosmic-launch = { git = "https://github.com/pop-os/libcosmic", features = [
     "systemd",
     "tokio",

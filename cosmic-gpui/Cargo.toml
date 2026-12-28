@@ -10,9 +10,10 @@ description = "COSMIC theme and widgets for GPUI"
 # One running instance per app, activated over D-Bus.
 single-instance = ["dep:zbus"]
 # Running in the COSMIC panel.
-applet = ["dep:cosmic-panel-config", "dep:ron", "dep:serde", "dep:anyhow", "dep:gpui_platform", "dep:rustix"]
+applet = ["dep:cosmic-panel-config", "dep:ron", "dep:serde", "dep:anyhow", "dep:gpui_platform", "dep:rustix", "dep:tokio"]
 
 [dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time"], optional = true }
 gpui = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "9e6edc85580d2283d5ae7ed4c9aabef983fc7bc3" }
 futures = "0.3"
 log = "0.4"
