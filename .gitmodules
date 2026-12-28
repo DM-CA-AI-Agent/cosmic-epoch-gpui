@@ -52,7 +52,7 @@
     branch = master
 [submodule "cosmic-notifications"]
     path = cosmic-notifications
-    url = https://github.com/pop-os/cosmic-notifications
+    url = https://github.com/DM-CA-AI-Agent/cosmic-notifications.git
     branch = master
 [submodule "cosmic-icons"]
     path = cosmic-icons

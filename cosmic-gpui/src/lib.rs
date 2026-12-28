@@ -3,6 +3,7 @@
 //! COSMIC's theme and widgets, drawn with GPUI.
 
 mod buffer;
+mod icon;
 #[cfg(feature = "single-instance")]
 mod single_instance;
 mod table;
@@ -11,6 +12,7 @@ mod theme;
 mod widgets;
 
 pub use buffer::{Buffer, Motion};
+pub use icon::{icon, lookup_icon, rgba_image};
 #[cfg(feature = "single-instance")]
 pub use single_instance::{Activation, Instance, single_instance};
 pub use table::{Column, ROW_HEIGHT, Sort, Table};

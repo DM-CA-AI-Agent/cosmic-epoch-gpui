@@ -729,6 +729,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "bstr"
+version = "1.14.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a680398c10c7bc0488067c4612226ea905a85f607134b69f3068d505d58c4214"
+dependencies = [
+ "memchr",
+ "regex-automata",
+ "serde_core",
+]
+
+[[package]]
+name = "btoi"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3b5ab9db53bcda568284df0fd39f6eac24ad6f7ba7ff1168b9e76eba6576b976"
+dependencies = [
+ "num-traits",
+]
+
+[[package]]
 name = "build_helpers"
 version = "0.14.0"
 source = "git+https://github.com/pop-os/libcosmic#79908032b81e96af336b7cb8511ecff951e8cf90"
@@ -1183,14 +1203,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "cosmic-freedesktop-icons"
+version = "0.4.0"
+source = "git+https://github.com/pop-os/freedesktop-icons#a06777ce761ee553546df64c0f3ac09234c907e5"
+dependencies = [
+ "bstr",
+ "btoi",
+ "memchr",
+ "memmap2",
+ "thiserror 2.0.27",
+ "tracing",
+ "xdg",
+]
+
+[[package]]
 name = "cosmic-gpui"
 version = "0.1.0"
 dependencies = [
  "cosmic-config",
+ "cosmic-freedesktop-icons",
  "cosmic-theme",
  "futures",
  "gpui",
  "gpui_platform",
+ "image",
  "log",
  "sysinfo",
  "unicode-segmentation",
@@ -2166,7 +2202,7 @@ dependencies = [
 [[package]]
 name = "gpui"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "accesskit",
  "anyhow",
@@ -2234,7 +2270,7 @@ dependencies = [
 [[package]]
 name = "gpui-macros"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "heck",
  "proc-macro2",
@@ -2245,7 +2281,7 @@ dependencies = [
 [[package]]
 name = "gpui_bench_metrics"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "anyhow",
  "criterion",
@@ -2257,7 +2293,7 @@ dependencies = [
 [[package]]
 name = "gpui_derive_refineable"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2267,7 +2303,7 @@ dependencies = [
 [[package]]
 name = "gpui_http_client"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "anyhow",
  "bytes",
@@ -2284,7 +2320,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "anyhow",
  "console_error_panic_hook",
@@ -2299,7 +2335,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_apple"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "anyhow",
  "block2 0.6.2",
@@ -2330,7 +2366,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_ios"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "anyhow",
  "block2 0.6.2",
@@ -2352,7 +2388,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_linux"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "accesskit",
  "accesskit_unix",
@@ -2394,7 +2430,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_macos"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "accesskit",
  "accesskit_macos",
@@ -2434,7 +2470,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_web"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -2463,7 +2499,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_windows"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "accesskit",
  "accesskit_windows",
@@ -2493,7 +2529,7 @@ dependencies = [
 [[package]]
 name = "gpui_refineable"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "gpui_derive_refineable",
 ]
@@ -2501,7 +2537,7 @@ dependencies = [
 [[package]]
 name = "gpui_renderer_d3d11"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "anyhow",
  "etagere",
@@ -2516,7 +2552,7 @@ dependencies = [
 [[package]]
 name = "gpui_renderer_metal"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "anyhow",
  "block2 0.6.2",
@@ -2538,7 +2574,7 @@ dependencies = [
 [[package]]
 name = "gpui_renderer_wgpu"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -2565,7 +2601,7 @@ dependencies = [
 [[package]]
 name = "gpui_scheduler"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "async-task 4.8.0 (git+https://github.com/Veykril/async-task?rev=e91a66cfe9fbdbebe189d86a30d7957cececdc71)",
  "backtrace",
@@ -2581,7 +2617,7 @@ dependencies = [
 [[package]]
 name = "gpui_shared_string"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "schemars",
  "serde",
@@ -2591,7 +2627,7 @@ dependencies = [
 [[package]]
 name = "gpui_sum_tree"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "heapless",
  "rayon",
@@ -2600,7 +2636,7 @@ dependencies = [
 [[package]]
 name = "gpui_util"
 version = "0.3.0"
-source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=dae5f99965b8da7f845223060411f6ad9058de72#dae5f99965b8da7f845223060411f6ad9058de72"
+source = "git+https://github.com/DM-CA-AI-Agent/gpui?rev=5227acc0561f2b76e280cfac6ac22660869da402#5227acc0561f2b76e280cfac6ac22660869da402"
 dependencies = [
  "anyhow",
  "log",
