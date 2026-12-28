@@ -11,3 +11,4 @@ pub mod airplane_mode;
 #[cfg(feature = "applications")]
 pub mod applications;
 pub mod brightness;
+pub mod upower;

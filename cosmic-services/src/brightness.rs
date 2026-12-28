@@ -24,6 +24,8 @@ trait SettingsDaemon {
     fn display_brightness(&self) -> zbus::Result<i32>;
     #[zbus(property)]
     fn max_display_brightness(&self) -> zbus::Result<i32>;
+    #[zbus(property)]
+    fn set_display_brightness(&self, value: i32) -> zbus::Result<()>;
 }
 
 #[zbus::proxy(
@@ -34,8 +36,37 @@ trait SettingsDaemon {
 trait KbdBacklight {
     fn get_brightness(&self) -> zbus::Result<i32>;
     fn get_max_brightness(&self) -> zbus::Result<i32>;
+    fn set_brightness(&self, value: i32) -> zbus::Result<()>;
     #[zbus(signal)]
     fn brightness_changed(&self, value: i32) -> zbus::Result<()>;
+}
+
+/// Sets the screen backlight, over the session bus.
+pub async fn set_display_brightness(connection: &zbus::Connection, level: i32) -> zbus::Result<()> {
+    SettingsDaemonProxy::new(connection)
+        .await?
+        .set_display_brightness(level)
+        .await
+}
+
+/// Sets the keyboard backlight, over the system bus.
+pub async fn set_keyboard_brightness(
+    connection: &zbus::Connection,
+    level: i32,
+) -> zbus::Result<()> {
+    KbdBacklightProxy::new(connection)
+        .await?
+        .set_brightness(level)
+        .await
+}
+
+/// The keyboard backlight's level now, over the system bus. UPower only
+/// signals changes made with the hardware keys.
+pub async fn keyboard_level(connection: &zbus::Connection) -> zbus::Result<i32> {
+    KbdBacklightProxy::new(connection)
+        .await?
+        .get_brightness()
+        .await
 }
 
 /// Waits until something owns `name`, so that a watch started before its
