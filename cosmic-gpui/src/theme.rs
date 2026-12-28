@@ -53,6 +53,11 @@ impl CosmicTheme {
 
     /// Installs the user's theme for `mode` and redraws every window.
     pub fn set_mode(mode: Mode, cx: &mut App) {
+        // An app may start here without calling `init`, so bind the widgets'
+        // keys the first time either of them runs.
+        if !cx.has_global::<ActiveMode>() {
+            crate::text_input::bind_keys(cx);
+        }
         cx.set_global(ActiveMode(mode));
         let dark = match mode {
             Mode::System => desktop_prefers_dark(),

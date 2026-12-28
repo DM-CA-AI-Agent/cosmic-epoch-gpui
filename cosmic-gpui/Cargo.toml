@@ -10,11 +10,14 @@ description = "COSMIC theme and widgets for GPUI"
 gpui = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "dae5f99965b8da7f845223060411f6ad9058de72" }
 futures = "0.3"
 log = "0.4"
+unicode-segmentation = "1"
+zeroize = "1"
 # The theme data model is shared with the rest of COSMIC, so user settings keep working.
 cosmic-theme = { git = "https://github.com/pop-os/libcosmic", default-features = false }
 cosmic-config = { git = "https://github.com/pop-os/libcosmic", default-features = false }
 
 [dev-dependencies]
+gpui = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "dae5f99965b8da7f845223060411f6ad9058de72", features = ["test-support"] }
 gpui_platform = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "dae5f99965b8da7f845223060411f6ad9058de72", features = ["font-kit", "wayland", "x11"] }
 sysinfo = "0.37"
 
