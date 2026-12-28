@@ -43,10 +43,12 @@ pub struct Application {
     pub working_directory: Option<String>,
     pub terminal: bool,
     pub prefers_dgpu: bool,
+    /// Offers no second window.
+    pub single_main_window: bool,
 }
 
 impl Application {
-    fn from_entry(entry: &DesktopEntry, locales: &[String]) -> Self {
+    pub fn from_entry(entry: &DesktopEntry, locales: &[String]) -> Self {
         let actions = entry
             .actions()
             .unwrap_or_default()
@@ -80,6 +82,7 @@ impl Application {
             working_directory: entry.path().map(str::to_string),
             terminal: entry.terminal(),
             prefers_dgpu: entry.prefers_non_default_gpu(),
+            single_main_window: entry.single_main_window(),
         }
     }
 

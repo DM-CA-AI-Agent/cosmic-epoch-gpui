@@ -546,6 +546,21 @@ impl Tooltip {
         window: &mut Window,
         cx: &mut Context<T>,
     ) {
+        let whole = Bounds::new(Point::default(), window.viewport_size());
+        self.hover_at(hovered, applet, text, whole, window, cx);
+    }
+
+    /// [`Self::hover`] for a label which belongs to `anchor_rect`, a part of
+    /// the applet's window.
+    pub fn hover_at<T: 'static>(
+        &mut self,
+        hovered: bool,
+        applet: &Applet,
+        text: SharedString,
+        anchor_rect: Bounds<Pixels>,
+        window: &mut Window,
+        cx: &mut Context<T>,
+    ) {
         if !hovered {
             self.hide(cx);
             return;
@@ -557,8 +572,7 @@ impl Tooltip {
             cx.background_executor().timer(TOOLTIP_DELAY).await;
             handle
                 .update(cx, |_, window, cx| {
-                    let whole = Bounds::new(Point::default(), window.viewport_size());
-                    popup.open(&applet, whole, false, window, cx, move |_, cx| {
+                    popup.open(&applet, anchor_rect, false, window, cx, move |_, cx| {
                         cx.new(|_| TooltipView(text))
                     });
                 })
@@ -598,23 +612,25 @@ pub fn autosize(content: impl IntoElement) -> AnyElement {
 /// The panel around a popup's content, [`POPUP_WIDTH`] wide and as tall as
 /// the content needs.
 pub fn popup_container(content: impl IntoElement, cx: &App) -> AnyElement {
+    autosize(popup_frame(cx).w(POPUP_WIDTH).child(content))
+}
+
+/// The background and border of a popup, as wide as what is put in it. Wrap it
+/// in [`autosize`].
+pub fn popup_frame(cx: &App) -> Div {
     let theme = CosmicTheme::get(cx);
     let layer = theme.background(theme.frosted_applets);
-    autosize(
-        div()
-            .w(POPUP_WIDTH)
-            .flex()
-            .flex_col()
-            .py(px(theme.space_xxs().into()))
-            .rounded(radius(theme.radius_m()))
-            .border_1()
-            .border_color(rgba(layer.divider))
-            .bg(rgba(layer.base))
-            .text_color(rgba(layer.on))
-            .font_family(CosmicTheme::font_family(cx))
-            .text_size(px(14.0))
-            .child(content),
-    )
+    div()
+        .flex()
+        .flex_col()
+        .py(px(theme.space_xxs().into()))
+        .rounded(radius(theme.radius_m()))
+        .border_1()
+        .border_color(rgba(layer.divider))
+        .bg(rgba(layer.base))
+        .text_color(rgba(layer.on))
+        .font_family(CosmicTheme::font_family(cx))
+        .text_size(px(14.0))
 }
 
 /// A full-width row of a popup that can be clicked.
