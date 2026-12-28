@@ -3,8 +3,8 @@
 use std::{path::PathBuf, rc::Rc};
 
 use gpui::{
-    App, ElementId, IntoElement, RenderOnce, SharedString, Window, div, img, prelude::*, px,
-    uniform_list,
+    App, ElementId, IntoElement, RenderOnce, SharedString, UniformListScrollHandle, Window, div,
+    img, prelude::*, px, uniform_list,
 };
 
 use crate::theme::{CosmicTheme, radius, rgba};
@@ -98,6 +98,8 @@ pub struct Table {
     on_sort: Option<SortHandler>,
     selected: Option<usize>,
     on_select: Option<SelectHandler>,
+    on_activate: Option<SelectHandler>,
+    scroll: Option<UniformListScrollHandle>,
 }
 
 impl Table {
@@ -119,6 +121,8 @@ impl Table {
             on_sort: None,
             selected: None,
             on_select: None,
+            on_activate: None,
+            scroll: None,
         }
     }
 
@@ -138,13 +142,26 @@ impl Table {
         self
     }
 
+    /// Called for the second click of a double click on a row.
+    pub fn on_activate(mut self, handler: impl Fn(usize, &mut Window, &mut App) + 'static) -> Self {
+        self.on_activate = Some(Rc::new(handler));
+        self
+    }
+
+    /// Lets the caller scroll a row into view, for keyboard navigation.
+    pub fn track_scroll(mut self, handle: &UniformListScrollHandle) -> Self {
+        self.scroll = Some(handle.clone());
+        self
+    }
+
     pub fn on_sort(mut self, handler: impl Fn(Sort, &mut Window, &mut App) + 'static) -> Self {
         self.on_sort = Some(Rc::new(handler));
         self
     }
 }
 
-fn cell_box(column: &Column, content: SharedString) -> gpui::Div {
+/// A cell with its column's size and padding, and nothing in it yet.
+fn cell_frame(column: &Column) -> gpui::Div {
     div()
         .map(|cell| match column.width {
             Some(width) => cell.w(px(width)).flex_shrink_0(),
@@ -153,7 +170,10 @@ fn cell_box(column: &Column, content: SharedString) -> gpui::Div {
         .px_2()
         .truncate()
         .when(column.numeric, |cell| cell.text_right())
-        .child(content)
+}
+
+fn cell_box(column: &Column, content: SharedString) -> gpui::Div {
+    cell_frame(column).child(content)
 }
 
 impl RenderOnce for Table {
@@ -174,6 +194,8 @@ impl RenderOnce for Table {
             on_sort,
             selected,
             on_select,
+            on_activate,
+            scroll,
         } = self;
 
         let header = div().flex().border_b_1().border_color(divider).children(
@@ -216,13 +238,23 @@ impl RenderOnce for Table {
                                 item.hover(move |style| style.bg(hover))
                             }
                         })
-                        .when_some(on_select.clone(), |item, on_select| {
-                            item.on_click(move |_, window, cx| on_select(row, window, cx))
+                        .when(on_select.is_some() || on_activate.is_some(), |item| {
+                            let on_select = on_select.clone();
+                            let on_activate = on_activate.clone();
+                            item.on_click(move |event, window, cx| {
+                                if event.click_count() == 2
+                                    && let Some(on_activate) = &on_activate
+                                {
+                                    on_activate(row, window, cx);
+                                } else if let Some(on_select) = &on_select {
+                                    on_select(row, window, cx);
+                                }
+                            })
                         })
                         .children(columns.iter().enumerate().map(|(column, spec)| {
                             if spec.icon {
                                 let source = icon.as_ref().and_then(|icon| icon(row));
-                                cell_box(spec, SharedString::default())
+                                cell_frame(spec)
                                     .children(source.map(|path| img(path).size(px(24.0))))
                             } else {
                                 cell_box(spec, cell(row, column))
@@ -231,7 +263,11 @@ impl RenderOnce for Table {
                 })
                 .collect()
         })
-        .flex_1();
+        .flex_1()
+        .map(|list| match &scroll {
+            Some(handle) => list.track_scroll(handle),
+            None => list,
+        });
 
         div()
             .id(id)
