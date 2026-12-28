@@ -3,6 +3,8 @@
 //! COSMIC's theme and widgets, drawn with GPUI.
 
 #[cfg(feature = "applet")]
+mod activation;
+#[cfg(feature = "applet")]
 pub mod applet;
 mod buffer;
 mod icon;

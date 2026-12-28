@@ -17,6 +17,7 @@ use std::sync::LazyLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
+pub use crate::activation::activation_token;
 use cosmic_config::{Config, CosmicConfigEntry};
 pub use cosmic_panel_config::{CosmicPanelBackground, PanelAnchor, PanelSize};
 use futures::{StreamExt, channel::mpsc};
@@ -179,11 +180,11 @@ impl Applet {
 
     /// Where a popup goes: on the side of the applet facing into the screen.
     ///
-    /// `applet` is the size of the applet's window.
+    /// `anchor_rect` is the part of the applet's window the popup belongs to.
     fn popup_options(
         &self,
         parent: AnyWindowHandle,
-        applet: Size<Pixels>,
+        anchor_rect: Bounds<Pixels>,
         grab: bool,
     ) -> PopupOptions {
         let (anchor, gravity, offset) = match self.anchor {
@@ -210,7 +211,7 @@ impl Applet {
         };
         PopupOptions {
             parent,
-            anchor_rect: Bounds::new(Point::default(), applet),
+            anchor_rect,
             anchor,
             gravity,
             constraint_adjustment: PopupConstraintAdjustment::SLIDE_X
@@ -224,13 +225,14 @@ impl Applet {
 
     fn open_popup<V: Render + 'static>(
         &self,
+        anchor_rect: Bounds<Pixels>,
         initial: Size<Pixels>,
         grab: bool,
         window: &mut Window,
         cx: &mut App,
         build: impl FnOnce(&mut Window, &mut App) -> Entity<V> + 'static,
     ) -> Task<anyhow::Result<WindowHandle<V>>> {
-        let options = self.popup_options(window.window_handle(), window.viewport_size(), grab);
+        let options = self.popup_options(window.window_handle(), anchor_rect, grab);
         cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(Bounds::new(
@@ -327,11 +329,10 @@ pub fn launch(mut command: Command) -> bool {
 /// [`launch`]es `command` with a token which lets it take the focus. Call it
 /// while handling the click, and keep the window open until the task is done.
 pub fn launch_activated(mut command: Command, window: &Window, cx: &mut App) -> Task<()> {
-    let token = window.request_activation_token();
+    let app_id = command.get_program().to_string_lossy().into_owned();
+    let token = activation_token(&app_id, window, cx);
     cx.spawn(async move |_| {
-        if let Some(token) = token
-            && let Ok(token) = token.await
-        {
+        if let Some(token) = token.await {
             command
                 .env("XDG_ACTIVATION_TOKEN", &token)
                 .env("DESKTOP_STARTUP_ID", &token);
@@ -455,29 +456,42 @@ impl Popup {
         if self.is_open(cx) {
             self.close(cx);
         } else {
-            self.open(
-                applet,
-                true,
-                size(POPUP_WIDTH, px(100.0)),
-                window,
-                cx,
-                build,
-            );
+            let whole = Bounds::new(Point::default(), window.viewport_size());
+            self.open_at(applet, whole, window, cx, build);
         }
+    }
+
+    /// Opens the popup next to `anchor_rect`, a part of the applet's window,
+    /// replacing one which is open. Call from a mouse down handler.
+    pub fn open_at<V: Render + 'static>(
+        &self,
+        applet: &Applet,
+        anchor_rect: Bounds<Pixels>,
+        window: &mut Window,
+        cx: &mut App,
+        build: impl FnOnce(&mut Window, &mut App) -> Entity<V> + 'static,
+    ) {
+        self.open(applet, anchor_rect, true, window, cx, build);
     }
 
     fn open<V: Render + 'static>(
         &self,
         applet: &Applet,
+        anchor_rect: Bounds<Pixels>,
         grab: bool,
-        initial: Size<Pixels>,
         window: &mut Window,
         cx: &mut App,
         build: impl FnOnce(&mut Window, &mut App) -> Entity<V> + 'static,
     ) {
+        // The size before the content is first measured.
+        let initial = if grab {
+            size(POPUP_WIDTH, px(100.0))
+        } else {
+            size(px(100.0), px(30.0))
+        };
         self.close(cx);
         let generation = self.generation.get();
-        let opening = applet.open_popup(initial, grab, window, cx, build);
+        let opening = applet.open_popup(anchor_rect, initial, grab, window, cx, build);
         let (slot, current) = (self.window.clone(), self.generation.clone());
         cx.spawn(async move |cx| match opening.await {
             Ok(popup) => {
@@ -543,14 +557,10 @@ impl Tooltip {
             cx.background_executor().timer(TOOLTIP_DELAY).await;
             handle
                 .update(cx, |_, window, cx| {
-                    popup.open(
-                        &applet,
-                        false,
-                        size(px(100.0), px(30.0)),
-                        window,
-                        cx,
-                        move |_, cx| cx.new(|_| TooltipView(text)),
-                    );
+                    let whole = Bounds::new(Point::default(), window.viewport_size());
+                    popup.open(&applet, whole, false, window, cx, move |_, cx| {
+                        cx.new(|_| TooltipView(text))
+                    });
                 })
                 .ok();
         }));

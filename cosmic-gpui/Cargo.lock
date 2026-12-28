@@ -1236,6 +1236,8 @@ dependencies = [
  "sysinfo",
  "tokio",
  "unicode-segmentation",
+ "wayland-client",
+ "wayland-protocols",
  "zbus 6.9.0",
  "zeroize",
 ]
