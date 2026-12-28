@@ -408,3 +408,31 @@ mod tests {
         assert_eq!(graph_points(&[3.0], 0.0), vec![(0.0, 1.0)]);
     }
 }
+
+/// An on/off switch. Add `on_click` to flip it.
+pub fn switch(id: impl Into<ElementId>, on: bool, cx: &App) -> Stateful<Div> {
+    let theme = CosmicTheme::get(cx);
+    let track = if on {
+        theme.accent_button.base
+    } else {
+        theme.background(false).divider
+    };
+    div()
+        .id(id)
+        .flex()
+        .flex_none()
+        .items_center()
+        .when(on, |d| d.justify_end())
+        .w(px(48.0))
+        .h(px(24.0))
+        .p(px(2.0))
+        .rounded_full()
+        .bg(rgba(track))
+        .cursor_pointer()
+        .child(
+            div()
+                .size(px(20.0))
+                .rounded_full()
+                .bg(rgba(theme.accent_button.on)),
+        )
+}
