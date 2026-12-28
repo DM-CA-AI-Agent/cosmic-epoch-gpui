@@ -108,7 +108,7 @@
 	branch = master
 [submodule "cosmic-monitor"]
 	path = cosmic-monitor
-	url = https://github.com/pop-os/cosmic-monitor.git
+	url = https://github.com/DM-CA-AI-Agent/cosmic-monitor.git
 	branch = master
 [submodule "cosmic-sound-theme"]
 	path = cosmic-sound-theme

@@ -39,6 +39,12 @@ impl SearchInput {
         &self.text
     }
 
+    pub fn clear(&mut self, cx: &mut Context<Self>) {
+        self.text.clear();
+        cx.emit(SearchChanged(String::new()));
+        cx.notify();
+    }
+
     fn key_down(&mut self, event: &KeyDownEvent, _: &mut Window, cx: &mut Context<Self>) {
         let key = &event.keystroke;
         let command = key.modifiers.control || key.modifiers.platform;
