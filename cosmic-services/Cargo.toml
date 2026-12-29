@@ -1,0 +1,33 @@
+[package]
+name = "cosmic-services"
+version = "0.1.0"
+edition = "2024"
+license = "MPL-2.0"
+publish = false
+description = "System services and installed apps that COSMIC components share, with no UI toolkit"
+
+[features]
+# Finding and starting installed applications.
+applications = ["dep:cosmic-launch", "dep:freedesktop-desktop-entry", "dep:notify"]
+# The screen reader, magnifier and screen filters.
+accessibility = ["dep:a11y-zbus", "dep:cctk"]
+
+[dependencies]
+a11y-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings", optional = true }
+cctk = { git = "https://github.com/pop-os/cosmic-protocols", package = "cosmic-client-toolkit", optional = true }
+cosmic-launch = { git = "https://github.com/pop-os/libcosmic", features = [
+    "systemd",
+    "tokio",
+], optional = true }
+freedesktop-desktop-entry = { version = "0.8.4", optional = true }
+notify = { version = "8", optional = true }
+futures = "0.3"
+log = "0.4"
+rustix = { version = "1", features = ["fs"] }
+tokio = { version = "1.54", features = ["net"] }
+zbus = { version = "6", default-features = false, features = ["proxy", "tokio"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt", "time"] }
+
+[workspace]

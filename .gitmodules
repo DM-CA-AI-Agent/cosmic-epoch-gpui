@@ -4,23 +4,22 @@
     branch = master
 [submodule "cosmic-comp"]
     path = cosmic-comp
-    url = https://github.com/pop-os/cosmic-comp
+	url = https://github.com/DM-CA-AI-Agent/cosmic-comp.git
     branch = master
 [submodule "cosmic-panel"]
     path = cosmic-panel
-    url = https://github.com/pop-os/cosmic-panel
-    branch = master
+	url = https://github.com/DM-CA-AI-Agent/cosmic-panel.git
 [submodule "cosmic-applets"]
     path = cosmic-applets
-    url = https://github.com/pop-os/cosmic-applets
+	url = https://github.com/DM-CA-AI-Agent/cosmic-applets.git
     branch = master
 [submodule "cosmic-applibrary"]
 	path = cosmic-app-library
-    url = https://github.com/pop-os/cosmic-applibrary
+	url = https://github.com/DM-CA-AI-Agent/cosmic-app-library.git
     branch = master
 [submodule "cosmic-launcher"]
     path = cosmic-launcher
-    url = https://github.com/pop-os/cosmic-launcher
+    url = https://github.com/DM-CA-AI-Agent/cosmic-launcher.git
     branch = master
 [submodule "simple-wrapper"]
     path = simple-wrapper
@@ -28,19 +27,19 @@
     branch = master
 [submodule "cosmic-settings"]
     path = cosmic-settings
-    url = https://github.com/pop-os/cosmic-settings
+	url = https://github.com/DM-CA-AI-Agent/cosmic-settings.git
     branch = master
 [submodule "cosmic-settings-daemon"]
     path = cosmic-settings-daemon
-    url = https://github.com/pop-os/cosmic-settings-daemon
+	url = https://github.com/DM-CA-AI-Agent/cosmic-settings-daemon.git
     branch = master
 [submodule "xdg-desktop-portal-cosmic"]
     path = xdg-desktop-portal-cosmic
-    url = https://github.com/pop-os/xdg-desktop-portal-cosmic.git
+	url = https://github.com/DM-CA-AI-Agent/xdg-desktop-portal-cosmic.git
     branch = master
 [submodule "cosmic-osd"]
     path = cosmic-osd
-    url = https://github.com/pop-os/cosmic-osd.git
+	url = https://github.com/DM-CA-AI-Agent/cosmic-osd.git
     branch = master
 [submodule "cosmic-bg"]
     path = cosmic-bg
@@ -48,11 +47,11 @@
     branch = master
 [submodule "cosmic-workspaces-epoch"]
     path = cosmic-workspaces-epoch
-    url = https://github.com/pop-os/cosmic-workspaces-epoch/
+	url = https://github.com/DM-CA-AI-Agent/cosmic-workspaces-epoch.git
     branch = master
 [submodule "cosmic-notifications"]
     path = cosmic-notifications
-    url = https://github.com/pop-os/cosmic-notifications
+    url = https://github.com/DM-CA-AI-Agent/cosmic-notifications.git
     branch = master
 [submodule "cosmic-icons"]
     path = cosmic-icons
@@ -60,7 +59,7 @@
     branch = master
 [submodule "cosmic-greeter"]
     path = cosmic-greeter
-    url = https://github.com/pop-os/cosmic-greeter
+	url = https://github.com/DM-CA-AI-Agent/cosmic-greeter.git
     branch = master
 [submodule "cosmic-screenshot"]
     path = cosmic-screenshot
@@ -68,11 +67,11 @@
     branch = master
 [submodule "cosmic-edit"]
     path = cosmic-edit
-    url = https://github.com/pop-os/cosmic-edit
+	url = https://github.com/DM-CA-AI-Agent/cosmic-edit.git
     branch = master
 [submodule "cosmic-term"]
     path = cosmic-term
-    url = https://github.com/pop-os/cosmic-term.git
+	url = https://github.com/DM-CA-AI-Agent/cosmic-term.git
     branch = master
 [submodule "cosmic-randr"]
     path = cosmic-randr
@@ -80,11 +79,11 @@
     branch = master
 [submodule "cosmic-files"]
     path = cosmic-files
-    url = https://github.com/pop-os/cosmic-files.git
+	url = https://github.com/DM-CA-AI-Agent/cosmic-files.git
     branch = master
 [submodule "cosmic-store"]
     path = cosmic-store
-    url = https://github.com/pop-os/cosmic-store.git
+	url = https://github.com/DM-CA-AI-Agent/cosmic-store.git
     branch = master
 [submodule "cosmic-wallpapers"]
 	path = cosmic-wallpapers
@@ -96,11 +95,11 @@
 	branch = master
 [submodule "cosmic-player"]
 	path = cosmic-player
-	url = https://github.com/pop-os/cosmic-player.git
+	url = https://github.com/DM-CA-AI-Agent/cosmic-player.git
 	branch = master
 [submodule "cosmic-initial-setup"]
 	path = cosmic-initial-setup
-	url = https://github.com/pop-os/cosmic-initial-setup
+	url = https://github.com/DM-CA-AI-Agent/cosmic-initial-setup.git
 	branch = master
 [submodule "pop-launcher"]
 	path = pop-launcher
@@ -108,7 +107,7 @@
 	branch = master
 [submodule "cosmic-monitor"]
 	path = cosmic-monitor
-	url = https://github.com/pop-os/cosmic-monitor.git
+	url = https://github.com/DM-CA-AI-Agent/cosmic-monitor.git
 	branch = master
 [submodule "cosmic-sound-theme"]
 	path = cosmic-sound-theme
@@ -116,9 +115,8 @@
 	branch = master
 [submodule "cosmic-osk"]
 	path = cosmic-osk
-	url = https://github.com/pop-os/cosmic-osk
-	branch = master
+	url = https://github.com/DM-CA-AI-Agent/cosmic-osk.git
 [submodule "cosmic-viewer"]
 	path = cosmic-viewer
-	url = https://github.com/pop-os/cosmic-viewer.git
+	url = https://github.com/DM-CA-AI-Agent/cosmic-viewer.git
 	branch = master

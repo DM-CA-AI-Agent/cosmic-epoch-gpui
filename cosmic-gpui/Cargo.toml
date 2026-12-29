@@ -1,0 +1,44 @@
+[package]
+name = "cosmic-gpui"
+version = "0.1.0"
+edition = "2024"
+license = "MPL-2.0"
+publish = false
+description = "COSMIC theme and widgets for GPUI"
+
+[features]
+# One running instance per app, activated over D-Bus.
+single-instance = ["dep:zbus"]
+# Tokens that let the app being started come to the front.
+activation = ["dep:anyhow", "dep:wayland-client", "dep:wayland-protocols"]
+# Running in the COSMIC panel.
+applet = ["activation", "dep:cosmic-panel-config", "dep:ron", "dep:serde", "dep:gpui_platform", "dep:rustix", "dep:tokio"]
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time"], optional = true }
+gpui = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "a0711432dc881eea8348e6035933ea27e43c7452" }
+futures = "0.3"
+log = "0.4"
+unicode-segmentation = "1"
+zeroize = "1"
+image = { version = "0.25", default-features = false }
+cosmic-freedesktop-icons = { git = "https://github.com/pop-os/freedesktop-icons" }
+zbus = { version = "6", optional = true }
+anyhow = { version = "1", optional = true }
+wayland-client = { version = "0.31", optional = true }
+wayland-protocols = { version = "0.32", features = ["client", "staging"], optional = true }
+rustix = { version = "1", features = ["fs"], optional = true }
+gpui_platform = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "a0711432dc881eea8348e6035933ea27e43c7452", features = ["font-kit", "wayland"], optional = true }
+ron = { version = "0.12", optional = true }
+serde = { version = "1", optional = true }
+cosmic-panel-config = { git = "https://github.com/pop-os/cosmic-panel", optional = true }
+# The theme data model is shared with the rest of COSMIC, so user settings keep working.
+cosmic-theme = { git = "https://github.com/pop-os/libcosmic", default-features = false }
+cosmic-config = { git = "https://github.com/pop-os/libcosmic", default-features = false }
+
+[dev-dependencies]
+gpui = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "a0711432dc881eea8348e6035933ea27e43c7452", features = ["test-support"] }
+gpui_platform = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "a0711432dc881eea8348e6035933ea27e43c7452", features = ["font-kit", "wayland", "x11"] }
+sysinfo = "0.37"
+
+[workspace]

@@ -227,6 +227,7 @@ sudo apt install -y \
   libdbus-1-dev \
   libdisplay-info-dev \
   libflatpak-dev \
+  libfontconfig-dev \
   libglvnd-dev \
   libgstreamer-plugins-base1.0-dev \
   libgstreamer1.0-dev \
@@ -237,6 +238,7 @@ sudo apt install -y \
   libssl-dev \
   libwayland-dev \
   libxkbcommon-dev \
+  libxkbcommon-x11-dev \
   libdav1d-dev \
   nasm \
   rustup \
@@ -289,6 +291,7 @@ sudo apt install -y \
   libsystemd-dev \
   libwayland-dev \
   libxkbcommon-dev \
+  libxkbcommon-x11-dev \
   libdav1d-dev \
   lld \
   mold \
