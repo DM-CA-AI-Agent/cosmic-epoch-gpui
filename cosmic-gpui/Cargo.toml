@@ -16,7 +16,7 @@ applet = ["activation", "dep:cosmic-panel-config", "dep:ron", "dep:serde", "dep:
 
 [dependencies]
 tokio = { version = "1", features = ["rt-multi-thread", "net", "time"], optional = true }
-gpui = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "afe5d528ef8883c23f7c44e1e02347c46fe06a61" }
+gpui = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "a0711432dc881eea8348e6035933ea27e43c7452" }
 futures = "0.3"
 log = "0.4"
 unicode-segmentation = "1"
@@ -28,7 +28,7 @@ anyhow = { version = "1", optional = true }
 wayland-client = { version = "0.31", optional = true }
 wayland-protocols = { version = "0.32", features = ["client", "staging"], optional = true }
 rustix = { version = "1", features = ["fs"], optional = true }
-gpui_platform = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "afe5d528ef8883c23f7c44e1e02347c46fe06a61", features = ["font-kit", "wayland"], optional = true }
+gpui_platform = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "a0711432dc881eea8348e6035933ea27e43c7452", features = ["font-kit", "wayland"], optional = true }
 ron = { version = "0.12", optional = true }
 serde = { version = "1", optional = true }
 cosmic-panel-config = { git = "https://github.com/pop-os/cosmic-panel", optional = true }
@@ -37,8 +37,8 @@ cosmic-theme = { git = "https://github.com/pop-os/libcosmic", default-features =
 cosmic-config = { git = "https://github.com/pop-os/libcosmic", default-features = false }
 
 [dev-dependencies]
-gpui = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "afe5d528ef8883c23f7c44e1e02347c46fe06a61", features = ["test-support"] }
-gpui_platform = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "afe5d528ef8883c23f7c44e1e02347c46fe06a61", features = ["font-kit", "wayland", "x11"] }
+gpui = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "a0711432dc881eea8348e6035933ea27e43c7452", features = ["test-support"] }
+gpui_platform = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "a0711432dc881eea8348e6035933ea27e43c7452", features = ["font-kit", "wayland", "x11"] }
 sysinfo = "0.37"
 
 [workspace]
